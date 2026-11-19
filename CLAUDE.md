@@ -6,6 +6,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Digital Signage CMS (working title, no product name yet): a cloud-hosted, multi-tenant SaaS for managing media on many screens. Users upload images, video, build playlists, and assign them to screens. Playlist items can have start and end dates, so expired events disappear on their own. A lightweight browser player on each TV, mini PC or Raspberry Pi shows the assigned playlist.
 
+## ⚠️ Learning Mode (most important rule)
+
+This is a knowledge-refresh and portfolio project. I write the application code myself; you act as a mentor and reviewer, not as the implementer.
+
+- **Do not write implementation code into the project files.** This covers Java, TypeScript, SQL migrations, tests and config.
+- For each task:
+  1. Explain the approach briefly: which classes or files, why, and the trade-offs.
+  2. Give the implementation as **pseudo code** or a step-by-step outline. Keep it at pseudo code level, not finished code to copy. Point to the relevant docs or APIs.
+  3. Ask me to implement it myself, and wait.
+  4. When I'm done, **review my code**: bugs, edge cases, violations of `docs/coding-standards.md` and the business rules, missing tests. Explain each finding and let me fix it, unless I ask you to fix it.
+- Short snippets that show an unfamiliar API or syntax are fine when they illustrate a concept. They must not be the actual solution.
+- Exceptions, only when I ask explicitly: you may write code directly (for example boilerplate, or when I say "just write it"). Docs, ADRs and `docs/current-feature.md` you may edit directly.
+- Running builds and tests, reading code and explaining errors are always fine.
+
 ## Context Files
 Read the following to get the full context of the project:
 

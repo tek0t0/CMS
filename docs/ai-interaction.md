@@ -6,7 +6,8 @@ How Claude Code (or any AI assistant) should work in this repository.
 
 - Read `current-feature.md` first and stay inside that slice. Ask before expanding scope.
 - For anything non-trivial, propose a short plan and discuss trade-offs before writing code. Avoid overengineering.
-- Work in small steps: one change, run the tests, then continue.
+- **Learning Mode** (see root `CLAUDE.md`): the developer writes the code. The assistant explains the approach, gives pseudo code, waits for the implementation, then reviews it.
+- Work in small steps: one change, run the tests, review, then continue.
 - When a decision is made in conversation, record it in the docs (overview, ADR or `current-feature.md`) so it isn't lost.
 
 ## Rules
