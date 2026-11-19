@@ -1,13 +1,12 @@
 # Current Feature
 
-Update this file when you start or finish a slice.
+Update this file when you start or finish a slice. `Mode:` is `learning` (developer implements, assistant reviews) or `implement` (assistant writes the code); see `docs/ai-interaction.md`.
 
 ## Now
 
-**Project setup / restructuring** (done)
+_No slice in progress._
 
-- Monorepo layout: `api/`, `docs/`; other app folders are created when their first slice starts.
-- Backend skeleton: Spring Boot, Java 21, Maven wrapper, Actuator health (`/actuator/health`).
+Mode: learning
 
 ## Next (suggested order)
 
@@ -18,3 +17,7 @@ Update this file when you start or finish a slice.
 ## Notes
 
 - Open decision: rename backend artifact/package (`CMS-BE`, `org.sto.cmsbe`) or keep as is.
+
+## History
+
+- **Project setup / restructuring** (done): monorepo layout (`api/`, `docs/`; other app folders are created when their first slice starts); backend skeleton with Spring Boot, Java 21, Maven wrapper and Actuator health (`/actuator/health`).

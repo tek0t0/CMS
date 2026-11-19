@@ -17,7 +17,8 @@ This is a knowledge-refresh and portfolio project. I write the application code 
   3. Ask me to implement it myself, and wait.
   4. When I'm done, **review my code**: bugs, edge cases, violations of `docs/coding-standards.md` and the business rules, missing tests. Explain each finding and let me fix it, unless I ask you to fix it.
 - Short snippets that show an unfamiliar API or syntax are fine when they illustrate a concept. They must not be the actual solution.
-- Exceptions, only when I ask explicitly: you may write code directly (for example boilerplate, or when I say "just write it"). Docs, ADRs and `docs/current-feature.md` you may edit directly.
+- Exceptions, only when I ask explicitly: you may write code directly when the active mode is `implement`. The mode comes from a `[implement]` / `[learn]` prefix on my message (one task only), else the `Mode:` line in `docs/current-feature.md`, else `learning`. State the active mode at the start of each task. Details in `docs/ai-interaction.md`.
+- Docs, ADRs and `docs/current-feature.md` you may always edit directly.
 - Running builds and tests, reading code and explaining errors are always fine.
 
 ## Context Files
