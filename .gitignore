@@ -1,0 +1,32 @@
+### OS / editors ###
+.DS_Store
+Thumbs.db
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+
+### Secrets / local env ###
+.env
+.env.*
+!.env.example
+
+### Backend (api/) ###
+api/target/
+api/HELP.md
+api/.apt_generated
+api/.classpath
+api/.factorypath
+api/.project
+api/.settings
+api/.springBeans
+api/.sts4-cache
+
+### Frontends (admin-ui/, player-ui/) ###
+node_modules/
+dist/
+coverage/
+
+### Claude Code local settings ###
+.claude/settings.local.json
