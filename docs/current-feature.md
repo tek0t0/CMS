@@ -14,6 +14,12 @@ Mode: learning
 2. `contracts/openapi.yaml` skeleton with Problem Details error model.
 3. Keycloak + resource server security, `GET /v1/admin/me` with organization provisioning.
 
+Build tooling decided in `coding-standards.md`, not set up yet (fits slice 1 or a small `chore/` slice before it):
+
+- Spotless + Palantir Java Format in `api/pom.xml`.
+- Failsafe for `*IntegrationTests`; rename `CmsBeApplicationTests` (it loads the Spring context) to `CmsBeApplicationIntegrationTests`.
+- Update `api/CLAUDE.md` commands (`spotless:apply`, `verify`).
+
 ## Notes
 
 - Open decision: rename backend artifact/package (`CMS-BE`, `org.sto.cmsbe`) or keep as is.
