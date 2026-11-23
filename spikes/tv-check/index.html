@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV check</title>
+<script type="module">window.__tvEsm = true;</script>
+<script nomodule>window.__tvNoModule = true;</script>
+<style>
+  html, body { margin: 0; padding: 0; background: #111; color: #eee; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 18px; line-height: 1.3; }
+  h2 { font-size: 20px; margin: 14px 0 6px; color: #9cf; }
+  #top { padding: 8px 16px; background: #000; border-bottom: 2px solid #333; }
+  #clock { font-size: 44px; font-weight: bold; letter-spacing: 2px; }
+  #meta { font-size: 18px; color: #bbb; }
+  .col { display: inline-block; vertical-align: top; width: 48%; padding: 0 1%; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 3px 6px; border-bottom: 1px solid #2a2a2a; vertical-align: top; word-break: break-all; }
+  td.label { color: #aaa; width: 34%; word-break: normal; }
+  .ok { color: #6d6; }
+  .warn { color: #fc5; }
+  .fail { color: #f66; }
+  .info { color: #eee; }
+  button { font-size: 19px; padding: 9px 14px; margin: 4px; background: #2b2b2b; color: #fff;
+           border: 3px solid #555; border-radius: 6px; }
+  button:focus, input:focus { border-color: #fc0; background: #4a3c00; outline: none; }
+  input { font-size: 30px; width: 200px; padding: 6px 10px; letter-spacing: 6px; text-transform: uppercase;
+          background: #222; color: #fff; border: 3px solid #555; border-radius: 6px; }
+  #codeEcho { font-size: 22px; margin-left: 10px; }
+  #log { margin: 0; padding-left: 22px; font-size: 16px; }
+  #log li { margin: 2px 0; }
+  .hidden { display: none; }
+  #stage { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 10; overflow: hidden; }
+  #stageInner { position: absolute; top: 0; left: 0; overflow: hidden; background: #000; }
+  #stageContent img { position: absolute; top: 0; left: 0; right: 0; bottom: 0; margin: auto;
+                      max-width: 100%; max-height: 100%; }
+  #stageContent video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #000; }
+  #stageHint { position: absolute; left: 12px; bottom: 10px; font-size: 18px; color: #888; z-index: 2; }
+  #mover { position: absolute; bottom: 50px; left: 0; width: 40px; height: 40px; background: #fc0; z-index: 2;
+           -webkit-animation: move 4s linear infinite alternate; animation: move 4s linear infinite alternate; }
+  @-webkit-keyframes move { from { left: 0; } to { left: 90%; } }
+  @keyframes move { from { left: 0; } to { left: 90%; } }
+</style>
+</head>
+<body>
+<div id="top">
+  <div id="clock">--:--:--</div>
+  <div id="meta">TV time · Uptime <span id="uptime">0 s</span> · Load #<span id="loadNo">-</span> · Last key: <span id="lastKey">none</span></div>
+</div>
+
+<div class="col">
+  <h2>Diagnostics</h2>
+  <table><tbody id="diag"></tbody></table>
+</div><div class="col">
+  <h2>Tests (arrows + OK)</h2>
+  <div id="buttons">
+    <button data-action="fullscreen">Fullscreen</button>
+    <button data-action="jpeg">Show JPEG</button>
+    <button data-action="png">Show PNG</button>
+    <button data-action="portrait">Portrait JPEG</button>
+    <button data-action="large">Large JPEG</button>
+    <button data-action="videoMuted">Video muted</button>
+    <button data-action="videoSound">Video with sound</button>
+    <button data-action="rotate" id="rotateBtn">Rotation: 0°</button>
+    <button data-action="sw">Register service worker</button>
+    <button data-action="clock">Measure clock</button>
+    <button data-action="lsProbe">Probe localStorage size</button>
+    <button data-action="reload">Reload</button>
+    <button data-action="clear">Clear saved data</button>
+  </div>
+  <h2>Remote input (type 6 characters)</h2>
+  <input id="code" maxlength="6" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234">
+  <span id="codeEcho"></span>
+  <h2>Log (newest first, kept across reloads)</h2>
+  <ol id="log" reversed></ol>
+</div>
+
+<div id="stage" class="hidden">
+  <div id="stageInner">
+    <div id="stageContent"></div>
+    <div id="mover"></div>
+    <div id="stageHint">OK / Back closes</div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

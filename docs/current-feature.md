@@ -44,6 +44,7 @@ Find out early whether a real smart TV (the developer's home TV) can run the pla
 - 2026-11-23: Test page is committed under `spikes/tv-check/` so it can be reused on the pilot customer's TVs.
 - 2026-11-23: Added checks to the spec: HTTPS/certificates, user agent and JS level, video autoplay, remote input, clock drift, power cycle, CSS rotation. Risk references now point to the overview's risk table.
 - 1 h time box covers the active checks; the screensaver check runs in the background.
+- 2026-11-23: Test page written by the assistant (implement mode for this task, at the developer's request: the spike page is not a learning focus). Media files are added by the developer.
 - 2026-11-23: Folder per feature rejected (too much structure). Feature specs stay single `.md` files; observations and results go into the feature file, spike code into `spikes/`.
 
 ## Next

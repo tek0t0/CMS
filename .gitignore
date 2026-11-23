@@ -30,3 +30,7 @@ coverage/
 
 ### Claude Code local settings ###
 .claude/settings.local.json
+
+### Spikes ###
+# Large test media stays out of git history; upload it to the host directly.
+spikes/tv-check/media/test-large.jpg

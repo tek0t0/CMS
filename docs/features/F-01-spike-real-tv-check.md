@@ -41,6 +41,20 @@ The 1 hour box covers the active checks. The screensaver check runs in the backg
 - [ ] Power cycle: after switching the TV off and on, does the browser reopen the page or go to the home screen?
 - [ ] Screensaver or "leave the page" behaviour after an hour
 
+## Test page
+
+`spikes/tv-check/` (ES5 on purpose, no build step): `index.html`, `app.js`, `sw.js`, `_headers` (no-cache on Cloudflare Pages). It shows a diagnostics table, a log kept across reloads (power cycle and screensaver checks), and remote-friendly test buttons. Test media goes into `spikes/tv-check/media/`:
+
+| File | Purpose |
+| --- | --- |
+| `test.jpg` | 1920x1080 landscape JPEG, baseline display |
+| `test.png` | 1920x1080 PNG with a transparent area |
+| `test-portrait.jpg` | 1080x1920 JPEG, letterboxing (fit/contain) and rotation |
+| `test-large.jpg` | about 8-10 MB JPEG near the Free plan limit, decode time and memory. Not committed (git-ignored); put any 8-10 MB JPEG here before uploading to the host |
+| `test.mp4` | 10 s, 1920x1080, H.264 (main or high profile), AAC, `+faststart`, under 3 MB |
+
+Offline check: register the service worker, reload once, disconnect the network, reload again.
+
 ## Output
 
 A go or no-go note with the TV model, written into Results. If no-go, record the kiosk device choice. F-22 to F-26 read this section.
