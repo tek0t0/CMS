@@ -12,7 +12,7 @@ Each file is the only place its details live: requirements, business rules, deci
 
 | ID | Feature | Type | Milestone | Estimate | Depends on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| [F-01](F-01-spike-real-tv-check.md) | Spike: Real TV check (home TV) | Spike | M0 | 1 h | none | Not started |
+| [F-01](F-01-spike-real-tv-check.md) | Spike: Real TV check (home TV) | Spike | M0 | 1 h | none | In progress |
 | [F-02](F-02-build-tooling-and-platform-upgrade.md) | Build tooling and platform upgrade | Chore | M0 | 2 h | none | Not started |
 | [F-03](F-03-spike-r2-presigned-put.md) | Spike: R2 presigned PUT | Spike | M0 | 1 h | F-02 | Not started |
 | [F-04](F-04-adr-baseline.md) | ADR baseline | Docs | M0 | 2 h | none | Not started |
@@ -52,3 +52,5 @@ Total: about 175 hours.
 ## Feature file template
 
 Sections: header table (Status, Milestone, Type, Priority, Estimate, Depends on, Unblocks, Branch), Goal, Requirements, Business rules, Decisions that apply, Acceptance criteria, Tasks, Tests, Learning focus, Open points. Spikes have "What to check" and Results instead of tasks and tests. Project-wide decisions are referenced from the overview, not copied. When a feature is done, add an **Outcome** section (what was built, decisions made during the work).
+
+Observations, measurements and test results go into the feature file itself (Results for spikes, Outcome for features), not into separate files. Spike code (test pages, experiments) lives in `spikes/<name>/`.
