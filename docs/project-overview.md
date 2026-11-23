@@ -65,7 +65,7 @@ The first real use case is a friend's night bar with 10+ high, hard-to-reach scr
 
 ### Goals
 
-- A deployed, production-ready MVP built as a **real multi-tenant SaaS** with self-service signup and a Free plan. Estimated at about 165 hours (roughly 7 weeks at 25 hours a week). There is no hard deadline: the roadmap dates are pacing targets, scope is not cut, and dates move instead.
+- A deployed, production-ready MVP built as a **real multi-tenant SaaS** with self-service signup and a Free plan. Estimated at about 172 hours (roughly 7 weeks at 25 hours a week), in 34 features run in order (`docs/features/`). There is no hard deadline: the roadmap dates are pacing targets, scope is not cut, and dates move instead.
 - Two release gates (see `docs/Roadmap/Roadmap.md`): the **Demo MVP**, live with the friend's bar as the first tenant, and the **Public launch**, which adds what open signup needs (single-use activation codes, account and data deletion, legal pages, abuse monitoring).
 - Production-grade engineering: tests for every business rule, CI, migrations, observability, security basics and a documented API contract.
 - Reliability on bad networks as the main differentiator (offline caching, server-driven validity windows).
@@ -846,6 +846,7 @@ CMS/
 ├── docs/
 │   ├── adr/                      # architecture decision records
 │   ├── Roadmap/                  # development plan, tech stack review
+│   ├── features/                 # one spec file per feature, in execution order
 │   ├── project-overview.md
 │   └── project-specifications.md
 ├── .github/workflows/            # CI
@@ -885,7 +886,7 @@ Billing and payments; paid-plan upgrade screens; advanced scheduling and screen 
 - Hosting provider (server size decided: 4 GB minimum, 8 GB comfortable; verify current prices)
 - Prices, per-tier storage and file limits
 - Billing provider, VAT and legal entity
-- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (answered by spike S-1 in week 1)
+- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (answered by the spike F-10 in M0)
 - Inviting users into an organization
 - Video upload validation and duration probing (with the post-MVP video feature)
 

@@ -17,7 +17,7 @@ This creates wasted time, outdated content and inconsistent screens. The Digital
 
 **Origin:** a friend runs a night bar with 10+ screens. Some show menus, others slideshows of upcoming events. This is the first real use case and demo target.
 
-**Goal:** a deployed, production-ready MVP, built as a real multi-tenant SaaS and usable as a portfolio project while job hunting. Estimated at about 165 hours (roughly 7 weeks at 25 hours a week), with no hard deadline: the dates in `docs/Roadmap/Roadmap.md` are pacing targets, and scope is not cut. Two release gates: Demo MVP (the friend's bar as first tenant) and Public launch (what open signup needs).
+**Goal:** a deployed, production-ready MVP, built as a real multi-tenant SaaS and usable as a portfolio project while job hunting. Estimated at about 172 hours (roughly 7 weeks at 25 hours a week), in 34 features run in order (`docs/features/`), with no hard deadline: the dates in `docs/Roadmap/Roadmap.md` are pacing targets, and scope is not cut. Two release gates: Demo MVP (the friend's bar as first tenant) and Public launch (what open signup needs).
 
 ## Users
 
@@ -393,7 +393,7 @@ Detailed UI/UX (layouts, screens, components, visual style) will be described in
 - Hosting provider (server size decided: 4 GB minimum, 8 GB comfortable; verify current prices)
 - Prices, per-tier storage and file limits
 - Billing provider, VAT and legal entity (consult an accountant before charging)
-- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (spike S-1 in week 1)
+- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (spike F-10 in M0)
 - Inviting users into an organization
 - Video upload validation and duration probing (with the post-MVP video feature)
 

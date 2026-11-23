@@ -97,7 +97,7 @@ Rules that apply to all code in this repository. App-specific commands live in e
 
 ## Definition of Ready (before a feature starts)
 
-- Its requirements are mapped, and its acceptance criteria are written as Given/When/Then (see `docs/Roadmap/Roadmap.md`).
+- It has a feature file in `docs/features/` with mapped requirements and acceptance criteria written as Given/When/Then.
 - Questions that block it are answered, or their recommended default is accepted.
 - The OpenAPI change for the feature is drafted.
 - Every task is a day or less.
@@ -107,11 +107,11 @@ Rules that apply to all code in this repository. App-specific commands live in e
 - The OpenAPI contract is updated, and the backend passes contract validation.
 - A Flyway migration is added if the schema changes; no manual schema edits.
 - Unit and integration tests pass, including cross-tenant 404 and role tests for every new endpoint.
-- Every business rule the feature touches has its proving test (see Traceability in the roadmap).
+- Every business rule the feature touches has its proving test (listed under Tests in the feature file).
 - The UI handles loading, empty and error states, works in dark mode, and asks for confirmation before destructive actions.
 - CI is green, with no new critical lint or scan findings.
 - The change is reviewed (self-review checklist or AI review) and merged to `main`.
 - It is deployed to the demo environment, and its acceptance criteria are checked there.
-- README, ADRs, `CLAUDE.md` and `docs/current-feature.md` are updated where the change affects them; the feature's tasks are ticked in the roadmap.
+- README, ADRs and `CLAUDE.md` are updated where the change affects them. The feature file is closed (tasks ticked, Status Done, Outcome written), and `docs/current-feature.md` is reset (see `docs/ai-interaction.md`).
 
-Until CI and the demo environment exist (F-02, F-06), the CI and deployment points are checked locally instead.
+Until CI and the demo environment exist (F-04, F-08), the CI and deployment points are checked locally instead.

@@ -29,6 +29,8 @@ Read the following to get the full context of the project:
 - @docs/ai-interaction.md
 - @docs/current-feature.md
 
+Feature specs live in `docs/features/`, one file per feature. Read only the active feature file (linked from `docs/current-feature.md`). Don't load `docs/Roadmap/` or `docs/project-specifications.md` during feature work unless asked; see "Context Loading" in `docs/ai-interaction.md`.
+
 ## Repository Layout
 
 Monorepo with one folder per deployable app. Each app has its own `CLAUDE.md` with its commands and rules.

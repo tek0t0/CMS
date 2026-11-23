@@ -1,35 +1,14 @@
 # Current Feature
 
-Update this file when you start or finish a slice. `Mode:` is `learning` (developer implements, assistant reviews) or `implement` (assistant writes the code); see `docs/ai-interaction.md`.
+The one feature in progress. Its full spec lives in `docs/features/`; the workflow is in `docs/ai-interaction.md`. `Mode:` is `learning` (developer implements, assistant reviews) or `implement` (assistant writes the code).
 
 ## Now
 
-_No slice in progress._
+_No feature in progress. Pick the next one from `docs/features/README.md`._
 
-Mode: learning
+## Next
 
-## Next (suggested order)
-
-1. `infra/docker-compose.yml` with PostgreSQL; add Flyway + Spring Data JPA to `api/` and the first migration (`V1__init.sql`).
-2. `contracts/openapi.yaml` skeleton with Problem Details error model.
-3. Keycloak + resource server security, `GET /v1/admin/me` with organization provisioning.
-
-Build tooling decided in `coding-standards.md`, not set up yet (fits slice 1 or a small `chore/` slice before it):
-
-- Spotless + Palantir Java Format in `api/pom.xml`.
-- Failsafe for `*IntegrationTests`; rename `CmsBeApplicationTests` (it loads the Spring context) to `CmsBeApplicationIntegrationTests`.
-- Update `api/CLAUDE.md` commands (`spotless:apply`, `verify`).
-
-Tech stack upgrades decided in `docs/Roadmap/Tech stack review.md`, not applied to `api/` yet (part of F-01 in the roadmap):
-
-- Java 21 → 25 (`java.version` in `api/pom.xml`); Spring Boot 4.1.2 → 4.2.0 (GA on Maven Central).
-- `spring.threads.virtual.enabled=true`.
-- Spring Modulith (2.2.x for Boot 4.2) with an `ApplicationModules.verify()` test (F-03).
-- `README.md` still says Java 21; update it together with the `pom.xml` change.
-
-## Notes
-
-- Open decision: rename backend artifact/package (`CMS-BE`, `org.sto.cmsbe`) or keep as is.
+F-01 Build tooling and platform upgrade. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
 
 ## History
 
