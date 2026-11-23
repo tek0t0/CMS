@@ -6,7 +6,7 @@
 | **Milestone** | M3 Screens and player |
 | **Type** | Feature |
 | **Priority** | Must |
-| **Estimate** | 7 h |
+| **Estimate** | 8 h |
 | **Depends on** | F-11, F-14 |
 | **Unblocks** | F-19, F-20 |
 | **Branch** | `feature/f-18-screens` |
@@ -32,6 +32,7 @@
 - The code is a credential: never logged, shown only to `ORG_ADMIN`.
 - Screen quota check from F-11, inside the create transaction.
 - `GET /v1/admin/screens?playlistId=` serves the playlist delete dialog, so `playlist` never depends on `screen`.
+- Screen `rotation` (0, 90, 180, 270; default 0): overview, Features D. Already in V1.
 
 ## Acceptance criteria
 
@@ -41,12 +42,13 @@
 - Given a screen is deleted, then its quota slot is freed and its token is revoked.
 - Given the screen list, then each row shows orientation, playlist, pairing state and an orientation-mismatch warning if any.
 - Given a playlist assigned to 4 screens, when I delete it, then the dialog names the 4 screens.
+- Given the create or edit form, then I can set the rotation (0, 90, 180, 270) with a small preview arrow; choosing PORTRAIT suggests 90°. Any other value returns 400.
 
 ## Tasks
 
 - [ ] Contract and CRUD endpoints; `POST .../activation-code`; `playlistId` filter on the list
 - [ ] Code generator with a secure random source, retried on collision
-- [ ] UI: list, create dialog, large copyable code view, regenerate with confirmation
+- [ ] UI: list, create and edit dialog (with rotation and preview arrow), large copyable code view, regenerate with confirmation
 - [ ] Playlist delete dialog lists the affected screens
 
 ## Tests

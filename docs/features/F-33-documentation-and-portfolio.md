@@ -17,7 +17,7 @@
 
 ## Decisions that apply
 
-- The ADRs written in F-02 live in `docs/adr/`. This feature brings them up to date with what changed during the build.
+- The ADRs written in F-04 live in `docs/adr/`. This feature brings them up to date with what changed during the build.
 
 ## Acceptance criteria
 
@@ -31,6 +31,7 @@
 - [ ] ADRs reviewed and updated
 - [ ] Swagger UI on the demo
 - [ ] Demo seed data and a 3-minute demo script
+- [ ] Shared demo account (self-registration is off until the Public launch): login shown in the README, plus a script that resets its data to the seed
 - [ ] `CLAUDE.md` files checked against the Definition of Done and architecture rules
 
 ## Learning focus

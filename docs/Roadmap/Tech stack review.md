@@ -208,9 +208,9 @@ All eight changes fit into M0 and add about 3 to 4 hours in total. Update the tw
 | 2 | Spring Boot 4.2 (4.1 if 4.2 is not GA yet) | 3.x free support has ended; 4.x brings Jackson 3, built-in API versioning and an OpenTelemetry starter | Minutes now, a migration later if skipped | ADR-001 |
 | 3 | `spring.threads.virtual.enabled=true` | Blocking code with high concurrency; no reactive code needed | Minutes | ADR-001 |
 | 4 | Spring Modulith with `ApplicationModules.verify()` in a test | Enforces the module boundaries the spec asks for and documents them; keep ArchUnit for the tenant rule | 1 h | ADR-001 |
-| 5 | JdbcClient for quota counters, item reorder and the cleanup job | Atomic, set-based SQL is clearer in plain SQL than in JPA | Part of F-07, F-11, F-13 | ADR-005 |
-| 6 | Caddy as the reverse proxy | Automatic HTTPS, one short config file | 1 h, part of F-06 | New ADR-009 |
-| 7 | Keycloak container memory limit and server size: 4 GB minimum, 8 GB comfortable | Keycloak's base memory is about 1.25 GB; PostgreSQL, the API and the proxy share the rest | Part of F-06 | ADR-003 |
+| 5 | JdbcClient for quota counters, item reorder and the cleanup job | Atomic, set-based SQL is clearer in plain SQL than in JPA | Part of F-11, F-27, F-15 | ADR-005 |
+| 6 | Caddy as the reverse proxy | Automatic HTTPS, one short config file | 1 h, part of F-10 | New ADR-009 |
+| 7 | Keycloak container memory limit and server size: 4 GB minimum, 8 GB comfortable | Keycloak's base memory is about 1.25 GB; PostgreSQL, the API and the proxy share the rest | Part of F-10 | ADR-003 |
 | 8 | Player framework decided after the TV spike: React, or Preact if the bundle budget is missed | Weak TV browsers are the biggest technical risk | Decision only | ADR-007 |
 
 **Tenant resolution (Q3) after this review.** Keycloak Organizations is fully supported since Keycloak 26 and can put organization membership in the token. The plan still recommends our own `membership` table. Our backend creates the organization on first login, so using Keycloak Organizations would mean extra admin-API calls and keeping two copies in sync. Revisit when invitations arrive, because Keycloak can then own the membership flow.

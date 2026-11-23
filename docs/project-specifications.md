@@ -4,28 +4,30 @@
 
 ## Problem (Core Idea)
 
-Venues that run several screens keep their content scattered and hard to update:
+Businesses that run several screens (bars and restaurants, shops and stores, malls, any digital signage) keep their content scattered and hard to update:
 
-- Menus and event slides moved between screens on flash drives
-- Small menu changes (a price, a dish) that require sending a file to a designer
-- Past events that are forgotten and stay on screen long after they ended
-- 10+ high, hard-to-reach TVs that cannot be updated one by one
+- Menus, promotions and event slides moved between screens on flash drives
+- Small changes (a price, a dish, a promotion) that require sending a file to a designer
+- Past events and expired promotions that stay on screen long after they ended
+- Many high, hard-to-reach TVs that cannot be updated one by one
 - No single place to see what is playing where
-- Dark venues with unreliable Wi-Fi, where a bright error screen or a blank TV is unacceptable
+- Locations with unreliable Wi-Fi, where a bright error screen or a blank TV is unacceptable
 
 This creates wasted time, outdated content and inconsistent screens. The Digital Signage CMS provides ONE cloud-hosted hub to upload media, build playlists and assign them to many screens, with a lightweight browser player that runs on any TV, mini PC or Raspberry Pi.
 
-**Origin:** a friend runs a night bar with 10+ screens. Some show menus, others slideshows of upcoming events. This is the first real use case and demo target.
+**Origin:** a friend runs a night bar with 10+ screens, some showing menus and others slideshows of upcoming events. It inspired the product and is one example customer; the target is any business with digital screens.
 
-**Goal:** a deployed, production-ready MVP, built as a real multi-tenant SaaS and usable as a portfolio project while job hunting. Estimated at about 172 hours (roughly 7 weeks at 25 hours a week), in 34 features run in order (`docs/features/`), with no hard deadline: the dates in `docs/Roadmap/Roadmap.md` are pacing targets, and scope is not cut. Two release gates: Demo MVP (the friend's bar as first tenant) and Public launch (what open signup needs).
+**Testing:** during development the product is tested on the developer's home TV. A pilot at the friend's bar comes at a late stage, after the MVP.
+
+**Goal:** a deployed, production-ready MVP, built as a real multi-tenant SaaS and usable as a portfolio project while job hunting. Estimated at about 175 hours (roughly 7 weeks at 25 hours a week), in 34 features run in order (`docs/features/`), with no hard deadline: the dates in `docs/Roadmap/Roadmap.md` are pacing targets, and scope is not cut. Two release gates: Demo MVP (live demo, verified on the home TV) and Public launch (what open signup needs).
 
 ## Users
 
-- **Venue Owner / Operator:** Needs to change what plays on which screen in minutes, without a designer and without walking to the TV.
-- **Content Editor (staff / event manager):** Uploads event posters and menu images, arranges playlists, sets start and end dates so old events disappear on their own.
+- **Business Owner / Operator** (bar, restaurant, shop, store, mall): Needs to change what plays on which screen in minutes, without a designer and without walking to the TV.
+- **Content Editor (staff / event or marketing manager):** Uploads event posters, menu images and promotions, arranges playlists, sets start and end dates so old events disappear on their own.
 - **Organization Admin:** Manages screens, plan limits and (later) team members. Often the same person as the owner in the MVP.
 - **Screen Installer (operator at the TV):** Opens a short URL on the TV, types a code, and is done. Must work with a TV remote.
-- **Multi-venue Business (later):** Many screens across sites, needs groups and bulk operations.
+- **Multi-location Business (later)** (chains, malls): Many screens across sites, needs groups and bulk operations.
 
 ## Features
 
@@ -73,6 +75,8 @@ A screen is a logical display identity, distinct from its content.
 - Pairing status shown in the admin UI (unpaired, paired, revoked)
 - Regenerate code (revokes the current device token)
 - Warning (never a block) when playlist orientation differs from screen orientation
+- Rotation setting (0/90/180/270) for TVs mounted on their side whose browser can't rotate; the player turns its output
+- Online status in the screen list ("Online", "Last seen 3 h ago", "Never"), from the player's polling
 - Each screen counts against the plan quota; deleting a screen frees its slot and revokes its device token
 
 ### D. Player (Browser App)
@@ -91,7 +95,7 @@ A separate, deliberately lightweight React app opened on a TV, mini PC, tablet o
 
 ### E. Authentication and Multi-tenancy
 
-- Self-service signup with a Free plan; automatic, idempotent organization provisioning on first login
+- Self-service signup with a Free plan; automatic, idempotent organization provisioning on first login. Self-registration stays off in production until the Public launch gate; until then the operator creates accounts (including a shared demo account)
 - OAuth2 / OIDC with a standard provider; the backend is a stateless JWT resource server
 - Admin UI uses Authorization Code flow with PKCE (no passwords or secrets in the UI)
 - Roles: `ORG_ADMIN`, `EDITOR`, `VIEWER`, enforced with method-level security. VIEWER is read-only; EDITOR manages media, playlists and assignment; ORG\_ADMIN also manages screens, pairing and settings
@@ -117,8 +121,8 @@ A separate, deliberately lightweight React app opened on a TV, mini PC, tablet o
 - **Screen groups** (first post-MVP item): group playlist, with the screen's own playlist taking priority
 - **MENU content type and templates**: structured menu data turned into images, removing the designer step
 - **AI assistant**: edits structured content (not finished image files) and shows a preview for approval before publishing; gated and usage-limited
-- Scheduling and screen on/off schedules (bars are dark and screens should switch off at closing)
-- WebSocket notifications (notify only, REST stays the source of truth), heartbeats, online/offline status
+- Scheduling and screen on/off schedules (screens should switch off outside opening hours)
+- WebSocket notifications (notify only, REST stays the source of truth), heartbeats with player-reported state (basic online status is in the MVP)
 - Thumbnails, video transcoding, CDN in front of storage, private media delivery
 - Business-day-ends-at setting for night events
 - Invitations and extra users
@@ -209,6 +213,8 @@ This is a technology-neutral model. It is not set in stone:
 - activationCode (globally unique, 6 characters)
 - assignedPlaylistId (nullable)
 - deviceTokenState (UNPAIRED | PAIRED | REVOKED)
+- rotation (0 | 90 | 180 | 270 degrees the player turns its output; default 0)
+- lastSeenAt (last player poll, written at most once a minute; drives the online status)
 - updatedAt
 
 **PLAN**
@@ -233,7 +239,7 @@ This is a technology-neutral model. It is not set in stone:
 **ENTITLEMENT OVERRIDE**
 
 - organizationId
-- key and value (for example maxScreens = 12 for a specific bar)
+- key and value (for example maxScreens = 12 for a pilot customer)
 
 **Relationships**
 
@@ -352,7 +358,7 @@ A freemium system with plans as data (plan, subscription, entitlement override).
 - All core features are open to every tier; tiers differ by screens and storage
 - The watermark is drawn by the player; the server sends `showWatermark` based on the plan
 - Downgrade or non-payment never switches off content or deletes data; it only blocks new screens or uploads
-- Manual overrides are possible (for example raise the friend's bar to 12 screens). They are set by the platform operator with a documented SQL runbook; an internal admin screen comes later
+- Manual overrides are possible (for example raise a pilot customer to 12 screens). They are set by the platform operator with a documented SQL runbook; an internal admin screen comes later
 - Billing is out of scope for the MVP. The billing provider must sit behind an interface and update subscription status through webhooks later. Provider, VAT and legal entity are listed in Open Questions; consult an accountant before charging.
 
 Setup the foundation for plans and entitlements from the start, but during development every organization can access everything.
@@ -361,14 +367,14 @@ Setup the foundation for plans and entitlements from the start, but during devel
 
 Detailed UI/UX (layouts, screens, components, visual style) will be described in a separate document. Only the high-level direction is fixed here:
 
-- Dark mode by default, because the venues are dark; light mode optional
+- Dark mode by default, because many locations (bars, restaurants) are dim; light mode optional
 - Simple enough for a non-technical operator to manage content in minutes
 - English only in the MVP; UI strings kept in one place so Bulgarian can be added later
 - Player: fullscreen, fit/contain, dark low-brightness fallback, no bright flashes
 
 ## Risks and Assumptions to Validate
 
-- **TV capability:** confirm the friend's TV models, whether the built-in browser opens normal websites, and Wi-Fi or Ethernet. Validate on a real TV early. Fallback hardware: streaming stick, mini PC or Raspberry Pi in kiosk mode (roughly 30-100 EUR per screen, unverified).
+- **TV capability:** customers will use many TV brands and models. Validate early on the developer's home TV (model, whether the built-in browser opens normal websites, Wi-Fi or Ethernet), and later on the pilot customer's TVs. Fallback hardware: streaming stick, mini PC or Raspberry Pi in kiosk mode (roughly 30-100 EUR per screen, unverified).
 - Some smart TVs show screensavers or leave the browser after inactivity.
 - Open signup with public media can become a free file host.
 - Free-tier storage cost grows with users (R2 free allowance is shared, not per customer).
@@ -393,7 +399,7 @@ Detailed UI/UX (layouts, screens, components, visual style) will be described in
 - Hosting provider (server size decided: 4 GB minimum, 8 GB comfortable; verify current prices)
 - Prices, per-tier storage and file limits
 - Billing provider, VAT and legal entity (consult an accountant before charging)
-- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (spike F-10 in M0)
+- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (spike F-01 in M0)
 - Inviting users into an organization
 - Video upload validation and duration probing (with the post-MVP video feature)
 

@@ -7,13 +7,13 @@
 | **Type** | Feature (admin UI) |
 | **Priority** | Must |
 | **Estimate** | 5 h |
-| **Depends on** | F-07, F-12 |
+| **Depends on** | F-09, F-12 |
 | **Unblocks** | F-16, F-28 |
 | **Branch** | `feature/f-13-media-upload-ui` |
 
 ## Goal
 
-*As an editor, I want to drop a night's posters at once and watch each file upload, so that I can load content in minutes.*
+*As an editor, I want to drop a batch of posters or promotions at once and watch each file upload, so that I can load content in minutes.*
 
 ## Requirements
 

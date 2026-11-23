@@ -1,4 +1,4 @@
-# F-09 Spike: R2 presigned PUT
+# F-03 Spike: R2 presigned PUT
 
 | | |
 | --- | --- |
@@ -7,9 +7,9 @@
 | **Type** | Spike, time-boxed to 1 hour |
 | **Priority** | Must |
 | **Estimate** | 1 h |
-| **Depends on** | F-08 (R2 bucket and CORS rule) |
+| **Depends on** | F-02 (AWS SDK on the final build setup) |
 | **Unblocks** | F-12 |
-| **Branch** | `chore/f-09-r2-spike` |
+| **Branch** | `chore/f-03-r2-spike` |
 
 ## Goal
 
@@ -22,7 +22,8 @@ Prove that direct browser uploads with presigned PUT URLs work against real Clou
 
 ## What to check
 
-- [ ] Presign a PUT bound to the key, Content-Type and Content-Length
+- [ ] Create the R2 bucket in the Cloudflare dashboard: a token scoped to that bucket, a CORS rule (PUT from the admin origin, GET from the player origin) and a public base URL. F-10 reuses this bucket.
+- [ ] Presign a PUT bound to the key, Content-Type and Content-Length (a throwaway test or main in pi/, not production code)
 - [ ] PUT from the browser through the bucket CORS rule
 - [ ] HEAD the object and compare the size
 - [ ] Read the object through the public URL

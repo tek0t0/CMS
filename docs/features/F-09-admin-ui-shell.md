@@ -1,4 +1,4 @@
-# F-07 Admin UI shell
+# F-09 Admin UI shell
 
 | | |
 | --- | --- |
@@ -7,13 +7,13 @@
 | **Type** | Feature |
 | **Priority** | Must |
 | **Estimate** | 6 h |
-| **Depends on** | F-06 |
-| **Unblocks** | F-08 and every feature with admin UI work |
-| **Branch** | `feature/f-07-admin-ui-shell` |
+| **Depends on** | F-08 |
+| **Unblocks** | F-10 and every feature with admin UI work |
+| **Branch** | `feature/f-09-admin-ui-shell` |
 
 ## Goal
 
-*As an operator, I want to log in and see my organization in a dark interface, so that I can work in a dark venue.*
+*As an operator, I want to log in and see my organization in a dark interface, so that I can work comfortably in dim locations such as bars and restaurants.*
 
 ## Requirements
 
@@ -32,15 +32,17 @@
 - Given I am logged out, when I open the admin UI, then I am sent to Keycloak and back with Authorization Code + PKCE, and the token stays in memory only.
 - Given I am logged in, then the header shows my organization, role and plan, and the theme is dark by default.
 - Given a viewport under 1024 px, then navigation moves into a drawer.
+- Given I log out, then the Keycloak session ends, the in-memory token is cleared and I land on the login page.
 
 ## Tasks
 
-- [ ] `admin-ui/` app: React + TypeScript + Vite, OIDC client library with silent token renewal
+- [ ] `admin-ui/` app: React + TypeScript + Vite, OIDC client library with silent token renewal and logout
 - [ ] TypeScript type generation script from `contracts/openapi.yaml`
 - [ ] API client on the generated types; Problem Details shown as readable messages
 - [ ] Layout and routes: Media, Playlists, Screens, Settings
 - [ ] Shared components: status badge, confirmation dialog listing affected items, empty states
-- [ ] `admin-ui` CI job: lint, type check, build
+- [ ] Vitest + React Testing Library, ESLint + Prettier (coding standards, Frontend)
+- [ ] `admin-ui` CI job: lint, type check, tests, build
 
 ## Tests
 

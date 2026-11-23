@@ -1,4 +1,4 @@
-# F-06 Authentication, tenancy and organization provisioning
+# F-08 Authentication, tenancy and organization provisioning
 
 | | |
 | --- | --- |
@@ -7,13 +7,13 @@
 | **Type** | Feature |
 | **Priority** | Must |
 | **Estimate** | 7 h |
-| **Depends on** | F-03, F-05 |
-| **Unblocks** | F-07, F-11, F-14 |
-| **Branch** | `feature/f-06-auth-tenancy` |
+| **Depends on** | F-05, F-07 |
+| **Unblocks** | F-09, F-11, F-14 |
+| **Branch** | `feature/f-08-auth-tenancy` |
 
 ## Goal
 
-*As a new venue owner, I want to sign up and land in my own organization, so that I can start without contacting anyone.*
+*As a new business owner, I want to sign up and land in my own organization, so that I can start without contacting anyone.*
 
 ## Requirements
 

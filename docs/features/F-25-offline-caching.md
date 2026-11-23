@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As a venue owner, I want screens to keep playing when the Wi-Fi drops, so that the bar never shows an error.*
+*As a business owner, I want screens to keep playing when the Wi-Fi drops, so that my location never shows an error.*
 
 ## Requirements
 
@@ -23,7 +23,8 @@
 
 - Caching scope: overview, Features E (app shell, last playlist response, every referenced media file; online-only fallback without service worker support).
 - Media URLs are immutable per key, so cache-first is safe.
-- Use the service worker findings in F-10 (Results).
+- Media comes from another origin (R2, MinIO locally). Their CORS rule allows `GET` from the player origin (set in F-03 and F-05), and the player fetches media in CORS mode. Otherwise cached responses are "opaque", and Chrome counts each one as about 7 MB of storage quota (risk R7).
+- Use the service worker findings in F-01 (Results).
 
 ## Acceptance criteria
 
@@ -34,13 +35,13 @@
 ## Tasks
 
 - [ ] Service worker: app shell precache
-- [ ] Cache-first for media; last playlist response cached
+- [ ] Cache-first for media, fetched in CORS mode (no opaque responses); last playlist response cached
 - [ ] Start-up from cache when offline
 - [ ] Automated offline test in a headless browser
 
 ## Tests
 
-Headless-browser offline test (network off, reload); manual check on the test TV.
+Headless-browser offline test (network off, reload); manual check on the home TV.
 
 ## Learning focus
 

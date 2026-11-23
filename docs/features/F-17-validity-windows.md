@@ -36,6 +36,7 @@
 - Given the organization time zone Europe/Sofia and a date-only end of 20 Dec, then `validUntil` is stored as 2026-12-20T22:00Z (21 Dec 00:00 local, exclusive) and shown as "until end of 20 Dec".
 - Given an item whose window has ended, then the playlist GET marks it `expired`, and the editor shows it greyed out as "Expired" with a cleanup suggestion. It is never removed automatically.
 - Given a window that crosses a daylight-saving change, then the stored instants match the local times entered.
+- Given the organization time zone is still UTC and my browser is in Europe/Sofia, then I see a one-time suggestion to switch the organization to Europe/Sofia.
 - M2 exit check: build an ordered playlist with validity windows; a stale save returns 409 with a clear message.
 
 ## Tasks
@@ -44,7 +45,8 @@
 - [ ] Cross-field validation (BR-2)
 - [ ] Computed `expired` flag from the `Clock` bean
 - [ ] Date and time inputs in the editor that show the organization time zone; time always visible and editable
-- [ ] Organization time zone setting in Settings (default from the browser at first login)
+- [ ] Organization time zone setting in Settings
+- [ ] While the organization time zone is still the default (UTC) and the browser's differs, Settings and the validity editor show a one-time suggestion to switch
 
 ## Tests
 

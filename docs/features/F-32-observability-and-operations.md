@@ -7,13 +7,13 @@
 | **Type** | Feature |
 | **Priority** | Should (backups: Must) |
 | **Estimate** | 6 h |
-| **Depends on** | F-08 |
+| **Depends on** | F-10 |
 | **Unblocks** | F-34 |
 | **Branch** | `feature/f-32-observability` |
 
 ## Goal
 
-*As the person on call, I want to know when something breaks and be able to recover data, so that a bad night doesn't lose the bar's content.*
+*As the person on call, I want to know when something breaks and be able to recover data, so that a bad day doesn't lose a customer's content.*
 
 ## Requirements
 

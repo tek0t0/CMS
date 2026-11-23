@@ -17,20 +17,21 @@
 
 ## Decisions that apply
 
-- This is the **Demo MVP** gate: a live product with the friend's bar as the first tenant. Public launch items (single-use codes, deletion flow, legal pages, abuse monitoring) come after.
-- The bar's 12-screen override is set with the SQL runbook from F-11.
+- This is the **Demo MVP** gate: a live product, tested end to end on the home TV. Public launch items (single-use codes, deletion flow, legal pages, abuse monitoring, switching self-registration on) come after.
+- The end-to-end suite runs signup against the CI environment, where self-registration is on; it reads the verification email from Mailpit. Production keeps registration off.
+- The first real-customer pilot (the friend's bar) is the first post-MVP item, not part of this feature.
 
 ## Acceptance criteria
 
 - Given a clean environment, when the end-to-end suite runs, then it covers signup, upload, a playlist with a validity window, screen creation, player pairing, and the player showing the image.
-- Given the release checklist is complete, then v1.0.0 is tagged and every screen at the bar runs on the product.
-- M5 exit check: the end-to-end suite is green; metrics, alerts and backups work; a restore has been tested; README and ADRs are published; all screens at the bar run on the product.
+- Given the release checklist is complete, then v1.0.0 is tagged.
+- M5 exit check: the end-to-end suite is green; metrics, alerts and backups work; a restore has been tested; README and ADRs are published; the home TV has run the product for a week without being touched.
 
 ## Tasks
 
 - [ ] End-to-end suite in CI (upload, playlist, pairing, player fetch)
 - [ ] Release checklist: migrations reviewed, backups verified, secrets rotated from development values
-- [ ] Rollout to all bar screens with the override set to 12
+- [ ] One-week unattended run on the home TV (offline moments included)
 - [ ] Tag v1.0.0; release notes
 
 ## Learning focus

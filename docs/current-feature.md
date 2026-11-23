@@ -8,7 +8,7 @@ _No feature in progress. Pick the next one from `docs/features/README.md`._
 
 ## Next
 
-F-01 Build tooling and platform upgrade. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
+F-01 Spike: Real TV check (home TV), then F-02 Build tooling and platform upgrade. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
 
 ## History
 

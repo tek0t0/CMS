@@ -7,13 +7,13 @@
 | **Type** | Feature |
 | **Priority** | Must (image scan: Should) |
 | **Estimate** | 6 h |
-| **Depends on** | F-08, F-20 |
+| **Depends on** | F-10, F-20 |
 | **Unblocks** | F-34 |
 | **Branch** | `feature/f-31-security-hardening` |
 
 ## Goal
 
-*As the product owner, I want the basic attack surface closed before real venues rely on it.*
+*As the product owner, I want the basic attack surface closed before real businesses rely on it.*
 
 ## Requirements
 

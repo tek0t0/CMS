@@ -32,15 +32,17 @@
 
 ## 🎯 Problem Statement
 
-The first real use case is a friend's night bar with 10+ high, hard-to-reach screens. Some screens show menus, others show slideshows of upcoming events.
+Any business that runs digital screens has the same problem: bars and restaurants (menus, upcoming events), shops and stores (prices, promotions), malls (directories, tenant ads) and any other place with signage. The idea came from a friend's bar with 10+ high, hard-to-reach screens, some showing menus and others slideshows of upcoming events. That bar is one example customer, not the only target.
 
 | Pain point                                   | Today                                          |
 | -------------------------------------------- | ---------------------------------------------- |
 | Moving content to screens                    | Flash drives, one TV at a time                 |
-| Small menu change (a price, a dish)          | File sent to a designer, then copied again     |
-| Past events                                  | Forgotten, they stay on screen after the event |
+| Small change (a price, a dish, a promotion)  | File sent to a designer, then copied again     |
+| Past events and expired promotions           | Forgotten, they stay on screen afterwards      |
 | Knowing what plays where                     | Walk to the TV and look                        |
-| Unreliable Wi-Fi in a dark venue             | Blank or bright error screens                  |
+| Unreliable Wi-Fi at the location             | Blank or bright error screens                  |
+
+**Testing plan:** during development the product is tested on the developer's home TV. A pilot at the friend's bar comes at a late stage, after the MVP.
 
 **The Result:** wasted time, outdated content and inconsistent screens.
 
@@ -52,11 +54,11 @@ The first real use case is a friend's night bar with 10+ high, hard-to-reach scr
 
 | User Type                           | Primary Needs                                                           |
 | ----------------------------------- | ----------------------------------------------------------------------- |
-| **Venue Owner / Operator**          | Change what plays on which screen in minutes, without a designer        |
-| **Content Editor (staff)**          | Upload posters and menus, order playlists, set expiry dates             |
+| **Business Owner / Operator** (bar, restaurant, shop, store, mall) | Change what plays on which screen in minutes, without a designer        |
+| **Content Editor (staff)**          | Upload posters, menus and promotions, order playlists, set expiry dates |
 | **Organization Admin**              | Manage screens, plan limits and (later) team members                    |
 | **Screen Installer (at the TV)**    | Open a short URL, type a short code, done. Must work with a TV remote   |
-| **Multi-venue Business (later)**    | Many screens across sites, screen groups, bulk operations               |
+| **Multi-location Business (later)** (chains, malls) | Many screens across sites, screen groups, bulk operations               |
 | **Portfolio Reviewer**              | Clean architecture, tests, CI, live demo, documentation                 |
 
 ---
@@ -65,8 +67,8 @@ The first real use case is a friend's night bar with 10+ high, hard-to-reach scr
 
 ### Goals
 
-- A deployed, production-ready MVP built as a **real multi-tenant SaaS** with self-service signup and a Free plan. Estimated at about 172 hours (roughly 7 weeks at 25 hours a week), in 34 features run in order (`docs/features/`). There is no hard deadline: the roadmap dates are pacing targets, scope is not cut, and dates move instead.
-- Two release gates (see `docs/Roadmap/Roadmap.md`): the **Demo MVP**, live with the friend's bar as the first tenant, and the **Public launch**, which adds what open signup needs (single-use activation codes, account and data deletion, legal pages, abuse monitoring).
+- A deployed, production-ready MVP built as a **real multi-tenant SaaS** with self-service signup and a Free plan. Estimated at about 175 hours (roughly 7 weeks at 25 hours a week), in 34 features run in order (`docs/features/`). There is no hard deadline: the roadmap dates are pacing targets, scope is not cut, and dates move instead.
+- Two release gates (see `docs/Roadmap/Roadmap.md`): the **Demo MVP**, a live demo verified on a real TV (the developer's home TV), and the **Public launch**, which adds what open signup needs (single-use activation codes, account and data deletion, legal pages, abuse monitoring).
 - Production-grade engineering: tests for every business rule, CI, migrations, observability, security basics and a documented API contract.
 - Reliability on bad networks as the main differentiator (offline caching, server-driven validity windows).
 - A strong portfolio story: README with architecture diagrams, CI badge, live demo.
@@ -133,6 +135,8 @@ Past events stay on screen today. Validity windows fix this.
 - **Multi-select assignment** (10+ screens): assign one playlist to many screens at once.
 - Pairing status in the admin UI (unpaired, paired, revoked). Regenerating the code revokes the current device token.
 - One physical device per screen record, last pairing wins. Every screen counts against the plan quota.
+- **Rotation** (0, 90, 180 or 270 degrees, default 0): how much the player turns its output, for TVs mounted on their side whose browser can't rotate itself. `orientation` describes the content (landscape or portrait); `rotation` describes how the TV is mounted.
+- **Online status:** each player poll updates the screen's `last_seen_at` (at most once a minute). The screen list shows "Online" (seen in the last 2 minutes), "Last seen 3 h ago" or "Never".
 
 ### E. Player (Browser App)
 
@@ -149,6 +153,7 @@ A separate, deliberately lightweight React app.
 ### F. Authentication and Organizations
 
 - Self-service signup with a Free plan. Organization is created automatically and idempotently on first login.
+- Until the Public launch gate, self-registration is **off in production**: signup is built and tested locally and in CI, and the operator creates accounts in Keycloak (including a shared demo account for reviewers). Switching it on is a realm setting, together with a production email provider. Locally and in CI, Keycloak mail goes to Mailpit.
 - OAuth2 / OIDC with a standard provider. Backend is a stateless JWT resource server.
 - Admin UI uses Authorization Code flow with PKCE.
 - Roles: `ORG_ADMIN`, `EDITOR`, `VIEWER`. Inviting more users is deferred.
@@ -163,7 +168,7 @@ A separate, deliberately lightweight React app.
 - Plans, subscriptions and per-organization entitlement overrides are data, not code.
 - Limits: screens, total storage, max image size, max video size, watermark, AI quota (later).
 - Quotas are enforced in the service layer with atomic counters.
-- Overrides (for example 12 screens for the bar) are set by the platform operator with a documented SQL runbook. An internal admin screen comes later.
+- Overrides (for example 12 screens for a pilot customer) are set by the platform operator with a documented SQL runbook. An internal admin screen comes later.
 
 ### H. Future Features (outside MVP)
 
@@ -171,7 +176,7 @@ A separate, deliberately lightweight React app.
 - 🍽️ **MENU content and templates**: removes the designer step
 - 🤖 **AI assistant**: edits structured content (not finished image files), shows a preview for approval before publishing
 - 🌙 Screen on/off schedules and advanced scheduling
-- 🔔 WebSocket notifications, heartbeats, online/offline status
+- 🔔 WebSocket notifications, heartbeats with player-reported state (basic online status is in the MVP)
 - 🖼️ Thumbnails, video transcoding, CDN, private media delivery
 - 👥 Invitations and extra users
 - 💳 Billing
@@ -280,6 +285,8 @@ erDiagram
         uuid playlist_id FK
         string device_token_hash
         enum pairing_state
+        int rotation
+        datetime last_seen_at
         datetime updated_at
     }
 
@@ -424,6 +431,9 @@ CREATE TABLE screen (
   device_token_hash text,                           -- store a hash, never the raw token
   pairing_state     text NOT NULL DEFAULT 'UNPAIRED'
                     CHECK (pairing_state IN ('UNPAIRED','PAIRED','REVOKED')),
+  rotation          smallint NOT NULL DEFAULT 0
+                    CHECK (rotation IN (0, 90, 180, 270)),   -- degrees the player turns its output
+  last_seen_at      timestamptz,                              -- last player poll, written at most once a minute
   updated_at        timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX screen_name_uq ON screen (organization_id, lower(name));
@@ -709,7 +719,7 @@ flowchart LR
 | Playlists, expiry, bulk assign    |    yes    |        yes         |
 | Watermark on player               |    yes    |   removed          |
 | AI assistant                      |    no     |  later, usage-limited |
-| Manual overrides per organization |     -     |   yes (for example 12 screens for the friend's bar) |
+| Manual overrides per organization |     -     |   yes (for example 12 screens for a pilot customer) |
 
 ### Principles
 
@@ -781,9 +791,9 @@ Detailed UI/UX (screens, layouts, components, visual style) will be described in
 
 ### Design Principles
 
-- **Operator-friendly:** a non-technical bar owner manages content in minutes.
+- **Operator-friendly:** a non-technical business owner (bar, shop, store) manages content in minutes.
 - **English only** in the MVP. UI strings are kept in one place so Bulgarian can be added later.
-- **Dark mode by default** (the venues are dark), light mode optional.
+- **Dark mode by default** (many locations, such as bars and restaurants, are dim), light mode optional.
 - **Warnings, not walls:** orientation mismatches warn but never block.
 - **Confirm destructive actions** and list what will be affected.
 - **Clear status badges:** `READY`, `PENDING`, `FAILED`, `ARCHIVED`, expired, paired, unpaired.
@@ -840,7 +850,7 @@ CMS/
 ├── contracts/
 │   └── openapi.yaml              # hand-written API contract
 ├── infra/
-│   ├── docker-compose.yml        # PostgreSQL, MinIO, Keycloak, API, Caddy
+│   ├── docker-compose.yml        # PostgreSQL, MinIO, Keycloak, Mailpit, API, Caddy
 │   ├── caddy/                    # Caddyfile
 │   └── keycloak/                 # exported realm JSON
 ├── docs/
@@ -860,7 +870,7 @@ Each module exposes a small public interface and keeps its internals package-pri
 
 ## ⏳ Deferred Functionality
 
-Billing and payments; paid-plan upgrade screens; advanced scheduling and screen on/off schedules; screen groups (first post-MVP item); MENU content type and templates; AI assistant; WebSocket push, heartbeats and online/offline status; thumbnails and video transcoding; CDN in front of storage; private media delivery; business-day-ends-at setting for night events; invitations and extra users; native TV apps; RabbitMQ; Kubernetes, Redis, Kafka; checksum deduplication and full version history.
+Billing and payments; paid-plan upgrade screens; advanced scheduling and screen on/off schedules; screen groups (first post-MVP item); MENU content type and templates; AI assistant; WebSocket push and heartbeats with player-reported state; thumbnails and video transcoding; CDN in front of storage; private media delivery; business-day-ends-at setting for night events; invitations and extra users; native TV apps; RabbitMQ; Kubernetes, Redis, Kafka; checksum deduplication and full version history.
 
 ---
 
@@ -876,7 +886,7 @@ Billing and payments; paid-plan upgrade screens; advanced scheduling and screen 
 | 6   | Legal and tax basics before charging                                                                    | Accountant, terms, privacy policy                                     |
 | 7   | A permanent reusable activation code is weaker than single-use pairing                                  | Single-use with expiry before public launch                           |
 | 8   | Date-only expiry can cut a night event short (the event runs past midnight)                             | Date-only end stored as next day 00:00 (exclusive); time stays visible and editable; business-day-ends-at setting later |
-| 9   | Unreliable Wi-Fi in the venue                                                                           | Offline caching, server-driven validity with client clock offset      |
+| 9   | Unreliable Wi-Fi at the location                                                                        | Offline caching, server-driven validity with client clock offset      |
 
 ---
 
@@ -886,7 +896,7 @@ Billing and payments; paid-plan upgrade screens; advanced scheduling and screen 
 - Hosting provider (server size decided: 4 GB minimum, 8 GB comfortable; verify current prices)
 - Prices, per-tier storage and file limits
 - Billing provider, VAT and legal entity
-- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (answered by the spike F-10 in M0)
+- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (answered by the spike F-01 in M0)
 - Inviting users into an organization
 - Video upload validation and duration probing (with the post-MVP video feature)
 

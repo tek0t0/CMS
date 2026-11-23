@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As a venue owner, I want screens to show only current content even when the TV clock is wrong, so that past events never appear.*
+*As a business owner, I want screens to show only current content even when the TV clock is wrong, so that past events and expired promotions never appear.*
 
 ## Requirements
 

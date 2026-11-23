@@ -1,4 +1,4 @@
-# F-03 Local environment and schema baseline
+# F-05 Local environment and schema baseline
 
 | | |
 | --- | --- |
@@ -7,9 +7,9 @@
 | **Type** | Feature |
 | **Priority** | Must |
 | **Estimate** | 4 h |
-| **Depends on** | F-01 |
-| **Unblocks** | F-04, F-05, F-06 |
-| **Branch** | `feature/f-03-local-environment` |
+| **Depends on** | F-02 |
+| **Unblocks** | F-06, F-07, F-08 |
+| **Branch** | `feature/f-05-local-environment` |
 
 ## Goal
 
@@ -27,20 +27,21 @@
 
 ## Decisions that apply
 
-- The schema is the SQL draft in the overview (Data Architecture). It already includes `created_by`/`updated_at`, unique dense positions and one organization per user. Once V1 exists, the migration is the source of truth.
+- The schema is the SQL draft in the overview (Data Architecture). It already includes `created_by`/`updated_at`, unique dense positions, one organization per user, `screen.rotation` and `screen.last_seen_at`. Once V1 exists, the migration is the source of truth.
 - FREE plan values: overview, Plan Seed Data.
 - ADR-003: Keycloak realm exported as JSON and imported at startup.
 
 ## Acceptance criteria
 
-- Given a clean clone, when I run `docker compose up`, then PostgreSQL, MinIO (bucket and CORS set) and Keycloak (realm imported) report healthy.
+- Given a clean clone, when I run `docker compose up`, then PostgreSQL, MinIO (bucket and CORS set), Keycloak (realm imported) and Mailpit report healthy.
+- Given a new local signup, then the verification email arrives in the Mailpit inbox and its link verifies the account.
 - Given the API starts, when Flyway runs, then V1 is applied and Hibernate schema validation passes.
 
 ## Tasks
 
-- [ ] `infra/docker-compose.yml` with health checks for PostgreSQL, MinIO, Keycloak
-- [ ] Keycloak realm JSON in `infra/keycloak/`: public `admin-ui` client with PKCE, self-registration, email verification on
-- [ ] MinIO init: bucket, CORS rule for PUT from the admin origin, path-style access
+- [ ] `infra/docker-compose.yml` with health checks for PostgreSQL, MinIO, Keycloak, and Mailpit (local mail catcher with a web inbox)
+- [ ] Keycloak realm JSON in `infra/keycloak/`: public `admin-ui` client with PKCE, self-registration on (locally and in CI; production overrides it, see F-10), email verification on, SMTP pointing at Mailpit
+- [ ] MinIO init: bucket, CORS rule (PUT from the admin origin, GET from the player origin), path-style access
 - [ ] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
 - [ ] `V1__init.sql` from the draft, plus the FREE plan seed
 - [ ] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false`

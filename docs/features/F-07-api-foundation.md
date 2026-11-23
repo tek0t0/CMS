@@ -1,4 +1,4 @@
-# F-05 API foundation
+# F-07 API foundation
 
 | | |
 | --- | --- |
@@ -7,9 +7,9 @@
 | **Type** | Feature |
 | **Priority** | Must |
 | **Estimate** | 6 h |
-| **Depends on** | F-03, F-04 |
-| **Unblocks** | F-06 |
-| **Branch** | `feature/f-05-api-foundation` |
+| **Depends on** | F-05, F-06 |
+| **Unblocks** | F-08 |
+| **Branch** | `feature/f-07-api-foundation` |
 
 ## Goal
 
@@ -51,7 +51,7 @@
 ## Tests
 
 - 400 with `VALIDATION_FAILED` and field errors.
-- 404 body identical for missing and foreign resources (fully proven with two organizations in F-06).
+- 404 body identical for missing and foreign resources (fully proven with two organizations in F-08).
 - Page size above 100 is capped; default sort is stable.
 - Spring Modulith verification passes.
 - An activation code or token in a request never appears in the log output.

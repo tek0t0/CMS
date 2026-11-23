@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As a venue owner, I want new content to switch in cleanly and the TVs to stay healthy for weeks, so that nobody has to touch them.*
+*As a business owner, I want new content to switch in cleanly and the TVs to stay healthy for weeks, so that nobody has to touch them.*
 
 ## Requirements
 
@@ -29,14 +29,14 @@
 
 - Given a new playlist, then its media is downloaded before the switch, and files no longer referenced are removed from the cache.
 - Given the browser's storage limit is reached, then the player keeps playing what it has and logs the problem, without a blank screen.
-- Given 05:00 local time (proposed, when the bar is closed), then the player reloads itself.
+- Given 05:00 in the organization time zone (proposed; most bars, shops and malls are closed then), then the player reloads itself. Configurable reload time comes with screen schedules (post-MVP).
 
 ## Tasks
 
 - [ ] Prefetch before switch
 - [ ] Evict unreferenced files; handle storage limits
 - [ ] Nightly reload
-- [ ] Manual test script for the real TV (unplug, restart offline, new playlist)
+- [ ] Manual test script for the home TV (unplug, restart offline, new playlist)
 
 ## Tests
 

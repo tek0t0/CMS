@@ -1,4 +1,4 @@
-# F-01 Build tooling and platform upgrade
+# F-02 Build tooling and platform upgrade
 
 | | |
 | --- | --- |
@@ -8,8 +8,8 @@
 | **Priority** | Must |
 | **Estimate** | 2 h |
 | **Depends on** | none |
-| **Unblocks** | F-03, F-04 |
-| **Branch** | `chore/f-01-platform-upgrade` |
+| **Unblocks** | F-03, F-05, F-06 |
+| **Branch** | `chore/f-02-platform-upgrade` |
 
 ## Goal
 

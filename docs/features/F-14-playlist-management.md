@@ -7,7 +7,7 @@
 | **Type** | Feature |
 | **Priority** | Must |
 | **Estimate** | 4 h |
-| **Depends on** | F-06, F-07 |
+| **Depends on** | F-08, F-09 |
 | **Unblocks** | F-15, F-18 |
 | **Branch** | `feature/f-14-playlist-management` |
 

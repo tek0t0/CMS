@@ -7,7 +7,7 @@
 | **Type** | Feature (backend) |
 | **Priority** | Must |
 | **Estimate** | 9 h |
-| **Depends on** | F-09, F-11 |
+| **Depends on** | F-03, F-11 |
 | **Unblocks** | F-13, F-15, F-27 |
 | **Branch** | `feature/f-12-media-upload-api` |
 
@@ -33,7 +33,7 @@
 - ADR-004: `MediaStorage` interface, S3 implementation; MinIO locally and in CI (path-style access).
 - ADR-005: quota reserved with the conditional `UPDATE` from F-11.
 - Storage key `org/{orgId}/media/{uuid}`; content is immutable per key.
-- Use the R2 findings in F-09 (Results).
+- Use the R2 findings in F-03 (Results).
 
 ## Acceptance criteria
 

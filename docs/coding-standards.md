@@ -83,6 +83,8 @@ Rules that apply to all code in this repository. App-specific commands live in e
 - TypeScript `strict` mode. API types are generated from `contracts/openapi.yaml`, not written by hand.
 - No imports across apps (`admin-ui` and `player-ui` are independent).
 - The player stays lightweight: few dependencies, conservative browser features.
+- Tests: Vitest for unit tests; React Testing Library for component tests (admin UI). Test behavior the user sees, not implementation details.
+- ESLint for linting, Prettier for formatting. Lint, type check and tests run in CI and must pass.
 
 ## Testing
 
@@ -114,4 +116,4 @@ Rules that apply to all code in this repository. App-specific commands live in e
 - It is deployed to the demo environment, and its acceptance criteria are checked there.
 - README, ADRs and `CLAUDE.md` are updated where the change affects them. The feature file is closed (tasks ticked, Status Done, Outcome written), and `docs/current-feature.md` is reset (see `docs/ai-interaction.md`).
 
-Until CI and the demo environment exist (F-04, F-08), the CI and deployment points are checked locally instead.
+Until CI and the demo environment exist (F-06, F-10), the CI and deployment points are checked locally instead.

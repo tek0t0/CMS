@@ -7,7 +7,7 @@
 | **Type** | Feature (player UI) |
 | **Priority** | Must |
 | **Estimate** | 4 h |
-| **Depends on** | F-10, F-21 |
+| **Depends on** | F-01, F-21 |
 | **Unblocks** | F-23 |
 | **Branch** | `feature/f-22-player-app` |
 
@@ -23,8 +23,8 @@
 
 ## Decisions that apply
 
-- ADR-007: separate app `player-ui/` with Vite; React, or Preact if F-10 shows the bundle budget is missed. Few dependencies; no imports from `admin-ui`.
-- Use the TV findings in F-10 (Results).
+- ADR-007: separate app `player-ui/` with Vite; React, or Preact if F-01 shows the bundle budget is missed. Few dependencies; no imports from `admin-ui`.
+- Use the TV findings in F-01 (Results).
 
 ## Acceptance criteria
 
@@ -37,13 +37,15 @@
 ## Tasks
 
 - [ ] `player-ui/` scaffold with a bundle budget (proposed: under 100 KB gzipped)
+- [ ] Generated API types from `contracts/openapi.yaml` (same generation approach as F-09, its own copy; no imports from `admin-ui`)
 - [ ] Pairing screen with remote-friendly focus handling
 - [ ] Poller with `If-None-Match`, backoff and 401 handling
-- [ ] `player-ui` CI job: lint, type check, build, bundle size check
+- [ ] Vitest, ESLint + Prettier (coding standards, Frontend)
+- [ ] `player-ui` CI job: lint, type check, tests, build, bundle size check
 
 ## Tests
 
-Poller unit tests (304, 401, backoff); manual check with a keyboard as the remote, then on the test TV.
+Poller unit tests (304, 401, backoff); manual check with a keyboard as the remote, then on the home TV.
 
 ## Learning focus
 

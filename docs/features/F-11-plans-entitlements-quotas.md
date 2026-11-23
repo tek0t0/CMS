@@ -7,13 +7,13 @@
 | **Type** | Feature |
 | **Priority** | Must |
 | **Estimate** | 8 h |
-| **Depends on** | F-06, F-07 |
+| **Depends on** | F-08, F-09 |
 | **Unblocks** | F-12, F-18 |
 | **Branch** | `feature/f-11-entitlements-quotas` |
 
 ## Goal
 
-*As the product owner, I want limits to come from plan data and per-organization overrides, so that I can give the bar 12 screens without a code change.*
+*As the product owner, I want limits to come from plan data and per-organization overrides, so that I can give a pilot customer 12 screens without a code change.*
 
 *As an editor, I want uploads that would exceed my storage to fail cleanly, so that I am never left with half-saved files.*
 
@@ -23,7 +23,7 @@
 - **REQ-010** One `EntitlementService`; code checks entitlements, never plan names.
 - **REQ-011** Quotas for screens, total storage, max image size, max video size.
 - **REQ-012** Atomic quota counters; parallel uploads cannot exceed limits.
-- **REQ-013** Manual per-organization overrides (for example 12 screens for the bar).
+- **REQ-013** Manual per-organization overrides (for example 12 screens for a pilot customer).
 - **REQ-014** Downgrade or non-payment never switches content off; only blocks new screens or uploads.
 - **REQ-015** Archived media still counts toward storage.
 

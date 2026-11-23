@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As a venue owner, I want to send one playlist to 10 screens at once, so that a menu change takes one click.*
+*As a business owner, I want to send one playlist to 10 screens at once, so that a menu or price change takes one click.*
 
 ## Requirements
 

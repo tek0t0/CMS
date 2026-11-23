@@ -1,4 +1,4 @@
-# F-02 ADR baseline
+# F-04 ADR baseline
 
 | | |
 | --- | --- |
@@ -9,7 +9,7 @@
 | **Estimate** | 2 h |
 | **Depends on** | none |
 | **Unblocks** | F-33 |
-| **Branch** | `chore/f-02-adr-baseline` |
+| **Branch** | `chore/f-04-adr-baseline` |
 
 ## Goal
 
@@ -27,7 +27,7 @@ This table is the source for the ADRs until they are written; after this feature
 | ADR-004 | Direct-to-storage upload with presigned PUT; S3 API (AWS SDK v2) behind `MediaStorage`; R2 in production, MinIO locally and in CI | Decided |
 | ADR-005 | Plans as data with one `EntitlementService`; quota reserved with an atomic conditional `UPDATE` through JdbcClient; JdbcClient also for the item rewrite and the cleanup job | Decided (mechanism: proposed) |
 | ADR-006 | Contract-first OpenAPI with generated TypeScript types and CI verification | Decided |
-| ADR-007 | Player as a separate lightweight app: device token, ETag polling, local validity evaluation; React, or Preact if the TV check (F-10) shows the bundle budget is missed | Decided (framework after F-10) |
+| ADR-007 | Player as a separate lightweight app: device token, ETag polling, local validity evaluation; React, or Preact if the TV check (F-01) shows the bundle budget is missed | Decided (framework after F-01) |
 | ADR-008 | Player ETag is a hash of the playlist content only; server time comes from the HTTP `Date` header | Proposed |
 | ADR-009 | Caddy as the reverse proxy with automatic HTTPS | Decided |
 

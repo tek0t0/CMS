@@ -1,4 +1,4 @@
-# F-04 CI pipeline
+# F-06 CI pipeline
 
 | | |
 | --- | --- |
@@ -7,9 +7,9 @@
 | **Type** | Feature |
 | **Priority** | Must |
 | **Estimate** | 4 h |
-| **Depends on** | F-01, F-03 |
-| **Unblocks** | F-05, F-08 |
-| **Branch** | `feature/f-04-ci-pipeline` |
+| **Depends on** | F-02, F-05 |
+| **Unblocks** | F-07, F-10 |
+| **Branch** | `feature/f-06-ci-pipeline` |
 
 ## Goal
 
@@ -22,7 +22,7 @@
 ## Decisions that apply
 
 - Coding standards: `mvn verify` runs unit and integration tests; CI fails on unformatted code (`spotless:check`).
-- Each later feature adds its own CI job: OpenAPI lint (F-05), `admin-ui` (F-07), `player-ui` (F-22), image scan (F-31).
+- Each later feature adds its own CI job: OpenAPI lint (F-07), `admin-ui` (F-09), `player-ui` (F-22), image scan (F-31).
 
 ## Acceptance criteria
 
