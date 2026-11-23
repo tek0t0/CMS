@@ -65,7 +65,8 @@ The first real use case is a friend's night bar with 10+ high, hard-to-reach scr
 
 ### Goals
 
-- A deployed, demo-ready MVP in about 6 weeks (3-4 hours a day), built as a **real multi-tenant SaaS** with self-service signup and a Free plan.
+- A deployed, production-ready MVP built as a **real multi-tenant SaaS** with self-service signup and a Free plan. Estimated at about 165 hours (roughly 7 weeks at 25 hours a week). There is no hard deadline: the roadmap dates are pacing targets, scope is not cut, and dates move instead.
+- Two release gates (see `docs/Roadmap/Roadmap.md`): the **Demo MVP**, live with the friend's bar as the first tenant, and the **Public launch**, which adds what open signup needs (single-use activation codes, account and data deletion, legal pages, abuse monitoring).
 - Production-grade engineering: tests for every business rule, CI, migrations, observability, security basics and a documented API contract.
 - Reliability on bad networks as the main differentiator (offline caching, server-driven validity windows).
 - A strong portfolio story: README with architecture diagrams, CI badge, live demo.
@@ -73,7 +74,7 @@ The first real use case is a friend's night bar with 10+ high, hard-to-reach scr
 ### Non-Goals (for the MVP)
 
 - Billing and payments, advanced scheduling, native TV apps, live dashboards, third-party TV streams.
-- Microservices, Kubernetes, Kafka, Redis (only if a real problem appears).
+- Microservices, Kubernetes, Kafka, RabbitMQ, Redis, WebFlux (only if a real problem appears).
 
 ---
 
@@ -110,6 +111,8 @@ A playlist defines **what** plays. A screen defines **where** it plays.
 - Each item has a position, a display duration (images; videos use their natural duration), and an optional **validity window** (`validFrom` inclusive, `validUntil` exclusive).
 - The same media can appear several times in one or many playlists.
 - Reordering sends the **full ordered item list plus the playlist version** in one request (atomic, optimistic locking).
+- Positions are dense (0 to n-1) and rewritten by the server on every save; `(playlist_id, position)` is unique.
+- Only `READY` media can be added to a playlist. `PENDING` or `FAILED` media cannot.
 - Edits take effect immediately after saving (no draft or publish in the MVP).
 - Duplicate playlist action (planned).
 
@@ -118,14 +121,14 @@ A playlist defines **what** plays. A screen defines **where** it plays.
 Past events stay on screen today. Validity windows fix this.
 
 - Exact date and time, stored as UTC instants.
-- Date-only input defaults to 00:00 (from) and 23:59 (until) in the organization time zone. The time stays visible and editable.
+- Date-only input in the organization time zone: `validFrom` defaults to 00:00 that day; `validUntil` is stored as 00:00 of the **next** day (exclusive) and shown as "until end of day". So nothing is lost in the last minute, and the time stays visible and editable.
 - The server defines what is valid. The player computes a **clock offset** from the server time, so it works with wrong TV clocks and offline.
 - Expired is **computed, not stored**. Expired and archived items are marked and suggested for cleanup, never removed automatically.
 
 ### D. Screens and Pairing
 
 - Unique name per organization, mandatory orientation, immutable technical ID.
-- Activation code: 6 characters, globally unique, alphabet without look-alikes (no 0/O, 1/I).
+- Activation code: 6 characters, globally unique, alphabet without look-alikes (no 0/O, 1/I). Generated from a 32-character alphabet with a secure random source; on a unique-constraint collision it is retried up to 5 times.
 - At most one assigned playlist. Many screens may share the same playlist.
 - **Multi-select assignment** (10+ screens): assign one playlist to many screens at once.
 - Pairing status in the admin UI (unpaired, paired, revoked). Regenerating the code revokes the current device token.
@@ -141,7 +144,7 @@ A separate, deliberately lightweight React app.
 - Dark, low-brightness fallback when there is nothing to play (no playlist, empty playlist, nothing currently playable).
 - Draws the watermark when the plan requires it (not baked into files).
 - Small bundle, conservative browser features, MP4 (H.264, AAC) only, periodic self-reload (for example nightly).
-- Offline caching with a service worker, pulled earlier than first planned. Scope is **Open**.
+- Offline caching with a service worker, pulled earlier than first planned. Scope: the app shell, the last playlist response and every media file it references. When offline, it plays from the cache. Files no longer referenced are deleted. If the TV browser has no service worker support, the player still works online and keeps content in memory.
 
 ### F. Authentication and Organizations
 
@@ -149,12 +152,18 @@ A separate, deliberately lightweight React app.
 - OAuth2 / OIDC with a standard provider. Backend is a stateless JWT resource server.
 - Admin UI uses Authorization Code flow with PKCE.
 - Roles: `ORG_ADMIN`, `EDITOR`, `VIEWER`. Inviting more users is deferred.
+  - `VIEWER`: read-only.
+  - `EDITOR`: manages media, playlists and playlist assignment.
+  - `ORG_ADMIN`: everything an editor can do, plus screens, pairing (activation codes) and organization settings.
+- One organization per user in the MVP (`membership.external_user_id` is unique).
+- The tenant is resolved from the verified `sub` claim through our own `membership` table, not through Keycloak Organizations.
 
 ### G. Plans and Quotas
 
 - Plans, subscriptions and per-organization entitlement overrides are data, not code.
 - Limits: screens, total storage, max image size, max video size, watermark, AI quota (later).
 - Quotas are enforced in the service layer with atomic counters.
+- Overrides (for example 12 screens for the bar) are set by the platform operator with a documented SQL runbook. An internal admin screen comes later.
 
 ### H. Future Features (outside MVP)
 
@@ -238,7 +247,9 @@ erDiagram
         int duration_ms
         enum status
         datetime upload_expires_at
+        string created_by
         datetime created_at
+        datetime updated_at
     }
 
     PLAYLIST {
@@ -246,7 +257,8 @@ erDiagram
         uuid organization_id FK
         string name
         enum orientation
-        int version
+        bigint version
+        datetime updated_at
     }
 
     PLAYLIST_ITEM {
@@ -268,6 +280,7 @@ erDiagram
         uuid playlist_id FK
         string device_token_hash
         enum pairing_state
+        datetime updated_at
     }
 
     PLAN {
@@ -328,7 +341,7 @@ CREATE TABLE membership (
   organization_id  uuid NOT NULL REFERENCES organization(id) ON DELETE CASCADE,
   external_user_id text NOT NULL,            -- Keycloak subject; no passwords stored here
   role             text NOT NULL CHECK (role IN ('ORG_ADMIN','EDITOR','VIEWER')),
-  UNIQUE (organization_id, external_user_id)
+  UNIQUE (external_user_id)                  -- one organization per user in the MVP
 );
 
 CREATE TABLE plan (
@@ -372,7 +385,9 @@ CREATE TABLE media (
   duration_ms       int,
   status            text        NOT NULL CHECK (status IN ('PENDING','READY','FAILED','ABANDONED','ARCHIVED')),
   upload_expires_at timestamptz,
-  created_at        timestamptz NOT NULL DEFAULT now()
+  created_by        text        NOT NULL,        -- Keycloak subject of the uploader
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  updated_at        timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX media_name_uq ON media (organization_id, lower(name));
 
@@ -381,7 +396,8 @@ CREATE TABLE playlist (
   organization_id uuid   NOT NULL REFERENCES organization(id) ON DELETE CASCADE,
   name            text   NOT NULL,
   orientation     text   NOT NULL CHECK (orientation IN ('LANDSCAPE','PORTRAIT')),
-  version         bigint NOT NULL DEFAULT 0
+  version         bigint NOT NULL DEFAULT 0,
+  updated_at      timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX playlist_name_uq ON playlist (organization_id, lower(name));
 
@@ -393,9 +409,10 @@ CREATE TABLE playlist_item (
   display_duration_ms int,
   valid_from          timestamptz,
   valid_until         timestamptz,
-  CHECK (valid_from IS NULL OR valid_until IS NULL OR valid_from < valid_until)
+  CHECK (valid_from IS NULL OR valid_until IS NULL OR valid_from < valid_until),
+  CHECK (position >= 0),
+  UNIQUE (playlist_id, position)            -- dense 0..n-1, rewritten on every save
 );
-CREATE INDEX playlist_item_playlist_idx ON playlist_item (playlist_id, position);
 
 CREATE TABLE screen (
   id                uuid PRIMARY KEY,
@@ -406,7 +423,8 @@ CREATE TABLE screen (
   playlist_id       uuid REFERENCES playlist(id) ON DELETE SET NULL,
   device_token_hash text,                           -- store a hash, never the raw token
   pairing_state     text NOT NULL DEFAULT 'UNPAIRED'
-                    CHECK (pairing_state IN ('UNPAIRED','PAIRED','REVOKED'))
+                    CHECK (pairing_state IN ('UNPAIRED','PAIRED','REVOKED')),
+  updated_at        timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX screen_name_uq ON screen (organization_id, lower(name));
 ```
@@ -416,7 +434,8 @@ Notes on the draft:
 - Every table that holds tenant data carries `organization_id`, and every query filters by it.
 - `ON DELETE SET NULL` on `screen.playlist_id` implements "deleting a playlist unassigns its screens".
 - Deleting media removes its playlist items explicitly in the service layer (inside one transaction), after the confirmation step.
-- Position constraints (gaps, uniqueness per playlist) are **Open**.
+- Positions are dense (0 to n-1) and unique per playlist; the server rewrites them on every `PUT .../items`. The unique constraint also serves as the index for reading items in order.
+- `created_by` and `updated_at` are added now because they are cheap in V1 and a migration later. Thumbnails stay deferred.
 - PostgreSQL row-level security is an optional later hardening.
 
 ### Plan Seed Data
@@ -442,7 +461,7 @@ The API is **contract-first**: the OpenAPI file is written by hand before the co
 | ------------- | --------------------------------------------------------------------------------------------------------- |
 | Versioning    | `/v1` prefix                                                                                              |
 | Two surfaces  | `/v1/admin/**` (JWT with organization and role) and `/v1/player/**` (device token, tiny cache-friendly responses) |
-| Errors        | RFC 9457 Problem Details, stable machine-readable `code` (`QUOTA_EXCEEDED`, `NAME_ALREADY_EXISTS`, `UPLOAD_EXPIRED`), field-level validation errors |
+| Errors        | RFC 9457 Problem Details, stable machine-readable `code`, field-level validation errors. Initial codes: `VALIDATION_FAILED`, `NAME_ALREADY_EXISTS`, `QUOTA_EXCEEDED`, `UPLOAD_EXPIRED`, `INVALID_FILE`, `STALE_VERSION`; each slice adds its own |
 | Status codes  | 400 invalid input, 401 unauthenticated, 403 not allowed, 404 not found or not in your organization, 409 conflict (duplicate name, stale version), 413 too large, 429 rate limited |
 | Lists         | Pagination with a maximum page size and stable default sort                                               |
 | Concurrency   | Optimistic locking with `version` on playlists                                                            |
@@ -566,16 +585,19 @@ flowchart LR
 
 | Category            | Technology                                                | Notes                                                            |
 | ------------------- | --------------------------------------------------------- | ---------------------------------------------------------------- |
-| **Backend**         | Java 21, Spring Boot, Spring Web, Spring Data JPA, Validation | Modular monolith, no microservices                          |
+| **Backend**         | Java 25 (LTS), Spring Boot 4.2, Spring Web MVC, Validation | Modular monolith, no microservices; virtual threads switched on (`spring.threads.virtual.enabled=true`) |
+| **Module boundaries** | Spring Modulith                                         | `ApplicationModules.verify()` in a test checks boundaries and cycles, and documents the modules |
 | **Security**        | Spring Security (OAuth2 resource server)                  | Stateless JWT, method-level security                             |
-| **Identity**        | Keycloak (Docker Compose)                                 | Realm config exported as JSON and imported at startup; managed provider is the fallback |
+| **Identity**        | Keycloak (Docker Compose)                                 | Realm config exported as JSON and imported at startup; container memory limit; managed provider is the fallback |
 | **Database**        | PostgreSQL + Flyway                                       | Migrations only, never manual schema changes                     |
+| **Persistence**     | Spring Data JPA (Hibernate) + JdbcClient                  | JPA for CRUD and `@Version` locking; JdbcClient for set-based SQL (quota counters, item reorder, cleanup job) |
 | **Object storage**  | S3-compatible API via AWS SDK for Java v2                 | Behind a `MediaStorage` interface; R2 in production, MinIO locally and in CI |
 | **Frontend**        | React + TypeScript                                        | Admin UI and a separate lightweight player app                   |
 | **API contract**    | OpenAPI (hand-written)                                    | Generates TypeScript types; verified against the backend in CI   |
 | **Build**           | Maven                                                     |                                                                  |
 | **Testing**         | JUnit 5, Mockito, spring-security-test, Testcontainers    | PostgreSQL, MinIO, a few tests with Keycloak                     |
-| **Infrastructure**  | Docker Compose, GitHub, GitHub Actions (CI)               | Hosting is **Open**; a small VPS with Docker Compose is the budget candidate |
+| **Infrastructure**  | Docker Compose, GitHub, GitHub Actions (CI)               | One VPS with Docker Compose (4 GB RAM minimum, 8 GB comfortable); provider is **Open** |
+| **Reverse proxy**   | Caddy                                                     | Automatic HTTPS; routes to API, admin UI, player and Keycloak    |
 | **Messaging**       | REST first                                                | WebSocket later as notification only; RabbitMQ only for a justified async use case |
 
 ### Important Development Notes
@@ -596,9 +618,10 @@ flowchart LR
 
 ### Verify Before Relying On
 
-- Keycloak Organizations support and the token claim mapping (fallback: custom claim or group mapping).
 - Cloudflare R2 free tier and limits (about 10 GB, 1M Class A, 10M Class B operations per month; shared, not per customer).
-- Hosting prices and the memory needs of Keycloak on a small server.
+- Hosting prices for a 4-8 GB VPS. Keycloak needs about 1.25 GB base memory (Keycloak sizing guide); measure it on the demo server in week 1.
+
+Verified (see `docs/Roadmap/Tech stack review.md`): Keycloak Organizations is fully supported since Keycloak 26. The tenant is still resolved through our own `membership` table (`sub` claim → membership → organization), because the backend provisions organizations itself; revisit when invitations arrive.
 
 ### Recommended Links
 
@@ -713,6 +736,7 @@ The project is a portfolio piece, but it should meet production standards. Items
 - API contract tests: OpenAPI file verified against the backend in CI (**Decided**).
 - A small number of end-to-end tests: upload, playlist, pairing, player fetch.
 - Concurrency tests for quota counters and playlist versioning.
+- Architecture tests: Spring Modulith verifies module boundaries; ArchUnit covers rules Modulith cannot express (tenant repositories, entitlement keys instead of plan codes).
 
 ### CI/CD (GitHub Actions)
 
@@ -725,7 +749,7 @@ The project is a portfolio piece, but it should meet production standards. Items
 - Spring Boot Actuator: health, readiness and liveness endpoints, metrics.
 - Structured JSON logs with a request ID. No secrets or activation codes in logs.
 - Basic metrics: request rate and latency, upload failures, quota rejections, pairing attempts.
-- Error tracking (for example Sentry) and uptime check (**Open**).
+- Error tracking with the Sentry free tier (verify current limits) and one external uptime check on `/actuator/health`.
 
 ### Reliability and Operations
 
@@ -740,12 +764,13 @@ The project is a portfolio piece, but it should meet production standards. Items
 - Privacy policy, terms of use, account and data deletion flow, per-tenant export (storage keys are org-prefixed).
 - Data retention policy for idle Free accounts.
 - Legal and tax basics before charging: company or sole-trader status, VAT.
+- The deletion flow, legal pages, idle-account cleanup, single-use activation codes and an audit log for subscription and role changes belong to the **Public launch** gate, not the Demo MVP.
 
 ### Documentation
 
 - README with architecture diagrams, run instructions, live demo link, CI badge.
 - ADRs for the main decisions (tenancy, auth, storage, upload mechanism, entitlements).
-- `CLAUDE.md` with commands, architecture rules and definition of done.
+- `CLAUDE.md` with commands and architecture rules; Definition of Ready and Done in `docs/coding-standards.md`.
 - OpenAPI file published (for example Swagger UI) for reviewers.
 
 ---
@@ -757,6 +782,7 @@ Detailed UI/UX (screens, layouts, components, visual style) will be described in
 ### Design Principles
 
 - **Operator-friendly:** a non-technical bar owner manages content in minutes.
+- **English only** in the MVP. UI strings are kept in one place so Bulgarian can be added later.
 - **Dark mode by default** (the venues are dark), light mode optional.
 - **Warnings, not walls:** orientation mismatches warn but never block.
 - **Confirm destructive actions** and list what will be affected.
@@ -814,10 +840,12 @@ CMS/
 ├── contracts/
 │   └── openapi.yaml              # hand-written API contract
 ├── infra/
-│   ├── docker-compose.yml        # PostgreSQL, MinIO, Keycloak, API
+│   ├── docker-compose.yml        # PostgreSQL, MinIO, Keycloak, API, Caddy
+│   ├── caddy/                    # Caddyfile
 │   └── keycloak/                 # exported realm JSON
 ├── docs/
 │   ├── adr/                      # architecture decision records
+│   ├── Roadmap/                  # development plan, tech stack review
 │   ├── project-overview.md
 │   └── project-specifications.md
 ├── .github/workflows/            # CI
@@ -842,11 +870,11 @@ Billing and payments; paid-plan upgrade screens; advanced scheduling and screen 
 | 1   | **TV browsers may be too limited** or may leave the page / show screensavers (assumption: the screens are smart TVs, unverified) | Validate on a real TV early; keep the player device-agnostic; fallback hardware is a streaming stick, mini PC or Raspberry Pi in kiosk mode (roughly 30-100 EUR per screen, unverified) |
 | 2   | Open signup with public media can become a free file host                                              | Signup and upload limits, size caps, takedown process; private delivery is the escalation |
 | 3   | Free-tier storage cost grows with users (R2 free allowance is shared, not per customer)                 | Storage quota per plan, clean-up policy for idle accounts             |
-| 4   | Keycloak on a small server: memory and operations load                                                  | Size the server accordingly; managed provider as fallback             |
+| 4   | Keycloak on a small server: memory and operations load                                                  | Container memory limit; server with 4 GB minimum (8 GB comfortable); managed provider as fallback |
 | 5   | Price cliffs with fixed tiers                                                                           | Choose the first paid price deliberately                              |
 | 6   | Legal and tax basics before charging                                                                    | Accountant, terms, privacy policy                                     |
 | 7   | A permanent reusable activation code is weaker than single-use pairing                                  | Single-use with expiry before public launch                           |
-| 8   | Date-only expiry defaulting to 23:59 can cut a night event short                                        | Time stays visible and editable; business-day-ends-at setting later   |
+| 8   | Date-only expiry can cut a night event short (the event runs past midnight)                             | Date-only end stored as next day 00:00 (exclusive); time stays visible and editable; business-day-ends-at setting later |
 | 9   | Unreliable Wi-Fi in the venue                                                                           | Offline caching, server-driven validity with client clock offset      |
 
 ---
@@ -854,18 +882,14 @@ Billing and payments; paid-plan upgrade screens; advanced scheduling and screen 
 ## ❓ Open Questions
 
 - Product name
-- Hosting provider and server size (verify current prices)
+- Hosting provider (server size decided: 4 GB minimum, 8 GB comfortable; verify current prices)
 - Prices, per-tier storage and file limits
 - Billing provider, VAT and legal entity
-- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet
-- Inviting users into an organization; detailed role permissions
-- Final list of error codes and the OpenAPI file
-- Offline caching scope; video upload validation and duration probing
-- Position constraints and activation-code collision handling
-- Definition of Done per slice (repository and package structure are **Decided**, see [Suggested Project Structure](#-suggested-project-structure))
-- Whether to add `createdBy`, `updatedAt` and thumbnails to Media
-- Admin UI languages (English only, or also Bulgarian)
-- Error tracking and uptime monitoring tools
+- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (answered by spike S-1 in week 1)
+- Inviting users into an organization
+- Video upload validation and duration probing (with the post-MVP video feature)
+
+Resolved with the roadmap defaults (23 Nov 2026, see `docs/Roadmap/Roadmap.md`, Q3-Q14): tenant resolution, date-only `validUntil`, offline caching scope, positions, activation-code collisions, role permissions, `createdBy`/`updatedAt`, READY-only playlist media, override runbook, initial error codes, English-only UI, error tracking and uptime. Definition of Done: see `docs/coding-standards.md`.
 
 ---
 

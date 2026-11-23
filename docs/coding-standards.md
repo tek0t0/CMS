@@ -16,7 +16,7 @@ Rules that apply to all code in this repository. App-specific commands live in e
 - Errors use RFC 9457 Problem Details with a stable machine-readable `code` (for example `NAME_ALREADY_EXISTS`, `QUOTA_EXCEEDED`).
 - Lists are paginated with a maximum page size and a stable default sort.
 
-## Backend (Java 21, Spring Boot)
+## Backend (Java 25, Spring Boot 4.2)
 
 ### Structure and module boundaries
 
@@ -24,7 +24,9 @@ Rules that apply to all code in this repository. App-specific commands live in e
   - Why: package-private visibility only works inside one package, so this is what lets each module hide its repository and entities. It keeps every query of a module behind its service (one place for the tenant filter), keeps changes local, and lets a module be split out later.
 - Keep feature packages flat. Sub-packages break package-private access.
 - Each module exposes a small public API (its service and DTOs); repositories and entities are package-private.
-- Modules call each other only through the other module's public service, never its repository or entities (for example `screen` calls `PlaylistService`, not `PlaylistRepository`). Written convention for now; enforce with ArchUnit tests once there are 3-4 modules.
+- Modules call each other only through the other module's public service, never its repository or entities (for example `screen` calls `PlaylistService`, not `PlaylistRepository`).
+- No cycles between modules.
+- Both rules are checked by a Spring Modulith test (`ApplicationModules.verify()`). ArchUnit is used only for rules Modulith cannot express (tenant repositories take `organizationId`; limits are checked by entitlement key, never by plan code).
 
 ### Naming
 
@@ -37,6 +39,7 @@ Rules that apply to all code in this repository. App-specific commands live in e
 - DTOs at the API boundary; JPA entities never leave the service layer.
 - Transactions live in the service layer.
 - Configuration through typed `@ConfigurationProperties` records, not `@Value` spread across classes.
+- Spring MVC (blocking) with virtual threads on (`spring.threads.virtual.enabled=true`). No WebFlux. The database connection pool, not the thread count, limits concurrency, so keep transactions short.
 - Health and metrics come from Spring Boot Actuator, not custom endpoints.
 
 ### Validation and errors
@@ -55,6 +58,7 @@ Rules that apply to all code in this repository. App-specific commands live in e
 
 - Schema changes only through Flyway migrations (`V<n>__<description>.sql`). `spring.jpa.hibernate.ddl-auto` is `validate` or `none`.
 - `spring.jpa.open-in-view=false`.
+- Spring Data JPA for CRUD. JdbcClient for set-based statements: quota counters, playlist item rewrite, cleanup job (`SKIP LOCKED`). After a JdbcClient update, don't trust entities already loaded in the same transaction; reload them or keep that work out of the persistence context.
 - Associations are lazy by default; use fetch joins (or entity graphs) where a list would otherwise cause N+1 queries.
 - Avoid bidirectional relations unless a real use case needs both sides.
 - Optimistic locking with `@Version` where concurrent edits matter (`Playlist`, business rule 14).
@@ -91,8 +95,23 @@ Rules that apply to all code in this repository. App-specific commands live in e
 - Test class names end in `Tests`; integration tests (Spring context or Testcontainers) end in `IntegrationTests`. Unit tests run with Surefire (`mvn test`), integration tests with Failsafe (`mvn verify`).
 - Method names describe the behavior (`renameRejectsDuplicateName`).
 
-## Definition of Done (per slice)
+## Definition of Ready (before a feature starts)
 
-- Contract updated, backend and tests implemented, all tests green.
-- Migrations added when the schema changes.
-- Docs updated when behavior or decisions change (`current-feature.md`, ADRs).
+- Its requirements are mapped, and its acceptance criteria are written as Given/When/Then (see `docs/Roadmap/Roadmap.md`).
+- Questions that block it are answered, or their recommended default is accepted.
+- The OpenAPI change for the feature is drafted.
+- Every task is a day or less.
+
+## Definition of Done (per feature)
+
+- The OpenAPI contract is updated, and the backend passes contract validation.
+- A Flyway migration is added if the schema changes; no manual schema edits.
+- Unit and integration tests pass, including cross-tenant 404 and role tests for every new endpoint.
+- Every business rule the feature touches has its proving test (see Traceability in the roadmap).
+- The UI handles loading, empty and error states, works in dark mode, and asks for confirmation before destructive actions.
+- CI is green, with no new critical lint or scan findings.
+- The change is reviewed (self-review checklist or AI review) and merged to `main`.
+- It is deployed to the demo environment, and its acceptance criteria are checked there.
+- README, ADRs, `CLAUDE.md` and `docs/current-feature.md` are updated where the change affects them; the feature's tasks are ticked in the roadmap.
+
+Until CI and the demo environment exist (F-02, F-06), the CI and deployment points are checked locally instead.

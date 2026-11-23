@@ -20,6 +20,13 @@ Build tooling decided in `coding-standards.md`, not set up yet (fits slice 1 or 
 - Failsafe for `*IntegrationTests`; rename `CmsBeApplicationTests` (it loads the Spring context) to `CmsBeApplicationIntegrationTests`.
 - Update `api/CLAUDE.md` commands (`spotless:apply`, `verify`).
 
+Tech stack upgrades decided in `docs/Roadmap/Tech stack review.md`, not applied to `api/` yet (part of F-01 in the roadmap):
+
+- Java 21 → 25 (`java.version` in `api/pom.xml`); Spring Boot 4.1.2 → 4.2.0 (GA on Maven Central).
+- `spring.threads.virtual.enabled=true`.
+- Spring Modulith (2.2.x for Boot 4.2) with an `ApplicationModules.verify()` test (F-03).
+- `README.md` still says Java 21; update it together with the `pom.xml` change.
+
 ## Notes
 
 - Open decision: rename backend artifact/package (`CMS-BE`, `org.sto.cmsbe`) or keep as is.
