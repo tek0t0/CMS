@@ -1,3 +1,9 @@
+# Normalize every text file to LF, in the repository and in the working copy.
+# Git detects binary files (images, video, jars) and leaves them alone.
+*       text=auto eol=lf
+
+# Unix scripts must have LF, Windows scripts must have CRLF.
 mvnw    text eol=lf
 *.sh    text eol=lf
 *.cmd   text eol=crlf
+*.bat   text eol=crlf

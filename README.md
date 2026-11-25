@@ -8,7 +8,7 @@ Status: early development. See [docs/project-overview.md](docs/project-overview.
 
 | Folder       | Contents                                         |
 | ------------ | ------------------------------------------------ |
-| `api/`       | Spring Boot backend (Java 21, Maven)             |
+| `api/`       | Spring Boot 4.2 backend (Java 25, Maven)         |
 | `admin-ui/`  | React + TypeScript admin app (planned)           |
 | `player-ui/` | Lightweight React + TypeScript player (planned)  |
 | `contracts/` | Hand-written OpenAPI contract (planned)          |
@@ -17,8 +17,12 @@ Status: early development. See [docs/project-overview.md](docs/project-overview.
 
 ## Running the backend
 
+Requires a Java 25 JDK (`JAVA_HOME`); the Maven wrapper downloads Maven itself.
+
 ```bash
 cd api
-./mvnw spring-boot:run      # http://localhost:8080
-./mvnw test
+./mvnw spring-boot:run      # http://localhost:8080, health at /actuator/health
+./mvnw test                 # unit tests
+./mvnw verify               # unit + integration tests, formatting check
+./mvnw spotless:apply       # format the code
 ```

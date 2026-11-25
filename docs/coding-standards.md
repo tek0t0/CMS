@@ -20,7 +20,7 @@ Rules that apply to all code in this repository. App-specific commands live in e
 
 ### Structure and module boundaries
 
-- Package by feature under `org.sto.cmsbe`: `organization`, `media`, `playlist`, `screen`, `plan`, `player`, `security`, `storage`, `common`. No global `controller` / `service` / `repository` packages.
+- Package by feature under `io.github.tek0t0.signage`: `organization`, `media`, `playlist`, `screen`, `plan`, `player`, `security`, `storage`, `common`. No global `controller` / `service` / `repository` packages.
   - Why: package-private visibility only works inside one package, so this is what lets each module hide its repository and entities. It keeps every query of a module behind its service (one place for the tenant filter), keeps changes local, and lets a module be split out later.
 - Keep feature packages flat. Sub-packages break package-private access.
 - Each module exposes a small public API (its service and DTOs); repositories and entities are package-private.

@@ -8,7 +8,7 @@ _No feature in progress. Pick the next one from `docs/features/README.md`._
 
 ## Next
 
-F-02 Build tooling and platform upgrade. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
+F-03 Spike: R2 presigned PUT (its dependency F-02 is done). Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
 
 Carried over from F-01, before the customer pilot: autostart after a power cut on the TV (try Fully Kiosk Browser first), plus autoplay, storage quota, user agent and screensaver checks. See the F-01 Outcome.
 
@@ -16,3 +16,4 @@ Carried over from F-01, before the customer pilot: autostart after a power cut o
 
 - **Project setup / restructuring** (done): monorepo layout (`api/`, `docs/`; other app folders are created when their first slice starts); backend skeleton with Spring Boot, Java 21, Maven wrapper and Actuator health (`/actuator/health`).
 - **F-01 Spike: Real TV check** (done, 2026-11-25): GO for the Demo MVP; the Sony Bravia (Android TV 12) runs the player in Signital Player Browser (modern JS, service worker, images, rotation, H.264 video), but nothing autostarts after a power cut, which must be solved before the pilot. [spec](features/F-01-spike-real-tv-check.md)
+- **F-02 Build tooling and platform upgrade** (done, 2026-11-25): backend renamed to `io.github.tek0t0:signage-api` and moved to Java 25 and Spring Boot 4.2.0 with virtual threads, Spotless with Palantir Java Format, unit and integration tests split between Surefire and Failsafe, and LF line endings via `.gitattributes`. [spec](features/F-02-build-tooling-and-platform-upgrade.md)

@@ -1,13 +1,11 @@
-package org.sto.cmsbe;
+package io.github.tek0t0.signage;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class CmsBeApplicationTests {
+class SignageApplicationIntegrationTests {
 
     @Test
-    void contextLoads() {
-    }
-
+    void contextLoads() {}
 }
