@@ -12,7 +12,7 @@ Each file is the only place its details live: requirements, business rules, deci
 
 | ID | Feature | Type | Milestone | Estimate | Depends on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| [F-01](F-01-spike-real-tv-check.md) | Spike: Real TV check (home TV) | Spike | M0 | 1 h | none | In progress |
+| [F-01](F-01-spike-real-tv-check.md) | Spike: Real TV check (home TV) | Spike | M0 | 1 h | none | Done |
 | [F-02](F-02-build-tooling-and-platform-upgrade.md) | Build tooling and platform upgrade | Chore | M0 | 2 h | none | Not started |
 | [F-03](F-03-spike-r2-presigned-put.md) | Spike: R2 presigned PUT | Spike | M0 | 1 h | F-02 | Not started |
 | [F-04](F-04-adr-baseline.md) | ADR baseline | Docs | M0 | 2 h | none | Not started |

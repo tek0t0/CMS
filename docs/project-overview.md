@@ -878,7 +878,7 @@ Billing and payments; paid-plan upgrade screens; advanced scheduling and screen 
 
 | #   | Risk / assumption                                                                                      | Mitigation                                                            |
 | --- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| 1   | **TV browsers may be too limited** or may leave the page / show screensavers (assumption: the screens are smart TVs, unverified) | Validate on a real TV early; keep the player device-agnostic; fallback hardware is a streaming stick, mini PC or Raspberry Pi in kiosk mode (roughly 30-100 EUR per screen, unverified) |
+| 1   | **TV browsers may be too limited** or may leave the page / show screensavers. Checked on the home TV (F-01): a Sony Bravia on Android TV 12 runs the player in a capable browser app (Signital Player Browser; BrowseHere fails on video), but **nothing autostarts after a power cut** | Name a tested browser app per platform; solve autostart before the pilot (start-on-boot browser such as Fully Kiosk Browser, or an autostart app); fallback hardware is a streaming stick, mini PC or Raspberry Pi in kiosk mode (roughly 30-100 EUR per screen, unverified) |
 | 2   | Open signup with public media can become a free file host                                              | Signup and upload limits, size caps, takedown process; private delivery is the escalation |
 | 3   | Free-tier storage cost grows with users (R2 free allowance is shared, not per customer)                 | Storage quota per plan, clean-up policy for idle accounts             |
 | 4   | Keycloak on a small server: memory and operations load                                                  | Container memory limit; server with 4 GB minimum (8 GB comfortable); managed provider as fallback |
@@ -896,7 +896,7 @@ Billing and payments; paid-plan upgrade screens; advanced scheduling and screen 
 - Hosting provider (server size decided: 4 GB minimum, 8 GB comfortable; verify current prices)
 - Prices, per-tier storage and file limits
 - Billing provider, VAT and legal entity
-- Real TV check: models, whether the built-in browser opens normal websites, Wi-Fi or Ethernet (answered by the spike F-01 in M0)
+- Autostart of the player after a power cut on Android TV (F-01 found none in the tested browsers); must be solved before the customer pilot
 - Inviting users into an organization
 - Video upload validation and duration probing (with the post-MVP video feature)
 

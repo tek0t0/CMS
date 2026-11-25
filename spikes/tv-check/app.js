@@ -12,7 +12,8 @@
     png: 'media/test.png',
     portrait: 'media/test-portrait.jpg',
     large: 'media/test-large.jpg',
-    video: 'media/test.mp4'
+    video: 'media/test.mp4',
+    videoBaseline: 'media/test-baseline.mp4'
   };
   var CLOSE_KEYS = [13, 8, 27, 461, 10009]; // OK, Backspace, Esc, LG Back, Samsung Back
 
@@ -387,14 +388,15 @@
     openStage(img, path);
   }
 
-  function showVideo(muted) {
+  function showVideo(muted, fileKey) {
     var v = document.createElement('video');
     v.setAttribute('playsinline', '');
     v.setAttribute('webkit-playsinline', '');
     v.loop = true;
     v.muted = muted;
     if (muted) { v.setAttribute('muted', ''); }
-    var label = 'Video ' + (muted ? 'muted' : 'with sound');
+    var path = FILES[fileKey || 'video'];
+    var label = 'Video ' + path + ' ' + (muted ? 'muted' : 'with sound');
     v.addEventListener('playing', function () {
       log(label + ' playing (' + v.videoWidth + 'x' + v.videoHeight + ')', 'ok');
     });
@@ -402,7 +404,7 @@
       log(label + ' error, code ' + (v.error ? v.error.code : '?'), 'fail');
     });
     v.addEventListener('stalled', function () { log(label + ' stalled', 'warn'); });
-    v.src = FILES.video;
+    v.src = path;
     openStage(v, label);
     var p;
     try {
@@ -473,6 +475,7 @@
     large: function () { showImage('large'); },
     videoMuted: function () { showVideo(true); },
     videoSound: function () { showVideo(false); },
+    videoBaseline: function () { showVideo(true, 'videoBaseline'); },
     rotate: function () {
       rotation = (rotation + 90) % 360;
       $('rotateBtn').innerHTML = 'Rotation: ' + rotation + '\u00B0';
