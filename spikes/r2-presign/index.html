@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R2 presigned PUT spike</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #15181d; color: #e3e6ea; margin: 0; padding: 24px; }
+  main { max-width: 900px; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-size: 20px; margin: 0; }
+  p, label { color: #a9b0bb; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #2c323c; }
+  button { font: inherit; padding: 8px 16px; background: #3b6fd4; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  pre { background: #0d0f12; padding: 12px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; min-height: 160px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>R2 presigned PUT spike (F-03)</h1>
+  <p>Page origin: <code id="origin"></code>. Run <code>presign</code> first; this page reads <code>presigned.json</code>.</p>
+
+  <table>
+    <thead><tr><th>#</th><th>File</th><th>Size</th><th>Key</th><th>Signed headers sent by the page</th></tr></thead>
+    <tbody id="entries"></tbody>
+  </table>
+
+  <div class="row">
+    <input type="file" id="files" multiple>
+    <label><input type="checkbox" id="byOrder"> Pair by order instead of file name (for the wrong-size / wrong-type tests)</label>
+    <button id="upload">Upload all in parallel</button>
+  </div>
+
+  <pre id="log"></pre>
+</main>
+
+<script>
+  var entries = [];
+  var logEl = document.getElementById('log');
+  document.getElementById('origin').textContent = location.origin;
+
+  function log(msg) {
+    var t = new Date().toISOString().substring(11, 23);
+    logEl.textContent += t + '  ' + msg + '\n';
+  }
+
+  fetch('presigned.json', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      entries = data;
+      var body = document.getElementById('entries');
+      entries.forEach(function (e, i) {
+        var tr = document.createElement('tr');
+        [i + 1, e.fileName, e.size, e.key, JSON.stringify(e.headers)].forEach(function (v) {
+          var td = document.createElement('td');
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      log('Loaded ' + entries.length + ' presigned URL(s).');
+    })
+    .catch(function (err) { log('Could not load presigned.json: ' + err); });
+
+  function putFile(index, file, entry) {
+    return new Promise(function (resolve) {
+      var label = 'file ' + (index + 1) + ' (' + file.name + ', ' + file.size + ' B, ' + (file.type || 'no type') + ')';
+      var xhr = new XMLHttpRequest();
+      xhr.open('PUT', entry.url);
+      Object.keys(entry.headers).forEach(function (name) {
+        // Content-Type: the browser's own file.type, so the wrong-type test sends what a real upload would send.
+        var value = name.toLowerCase() === 'content-type' ? file.type : entry.headers[name];
+        xhr.setRequestHeader(name, value);
+      });
+      xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable) log(label + ': ' + Math.round(e.loaded * 100 / e.total) + ' %');
+      };
+      xhr.onload = function () {
+        var etag = xhr.getResponseHeader('ETag');
+        log(label + ': HTTP ' + xhr.status + (etag ? ', ETag ' + etag : ', ETag not readable') +
+            (xhr.status >= 300 ? '\n' + xhr.responseText : ''));
+        resolve(xhr.status);
+      };
+      xhr.onerror = function () {
+        log(label + ': network or CORS error (see the browser console)');
+        resolve('error');
+      };
+      log(label + ': start -> ' + entry.key);
+      xhr.send(file);
+    });
+  }
+
+  document.getElementById('upload').onclick = function () {
+    var files = Array.prototype.slice.call(document.getElementById('files').files);
+    var byOrder = document.getElementById('byOrder').checked;
+    if (!files.length) { log('Select files first.'); return; }
+
+    var jobs = files.map(function (file, i) {
+      var entry = byOrder ? entries[i] : entries.filter(function (e) { return e.fileName === file.name; })[0];
+      if (!entry) { log(file.name + ': no presigned URL for it, skipped'); return Promise.resolve('skipped'); }
+      return putFile(i, file, entry);
+    });
+
+    Promise.all(jobs).then(function (results) {
+      log('Done: ' + results.join(', '));
+    });
+  };
+</script>
+</body>
+</html>

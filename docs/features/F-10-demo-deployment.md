@@ -40,7 +40,7 @@
 - [ ] Production compose file with a Keycloak memory limit; secrets from environment only
 - [ ] Production realm with self-registration off; your account and the shared demo account created in Keycloak
 - [ ] Deploy job on main
-- [ ] Production configuration for the R2 bucket from F-03 (endpoint, scoped token, public base URL); CORS allows PUT from the admin origin and GET from the player origin
+- [ ] Production configuration for the R2 bucket from F-03 (endpoint, scoped token, public base URL); CORS allows PUT from the admin origin and GET from the player origin, with allowed headers `content-type` and `cache-control` and exposed header `ETag`; replace the r2.dev URL with a custom domain (r2.dev is rate-limited). See the F-03 Results.
 - [ ] Decide self-hosted vs managed PostgreSQL for production (see Decisions)
 - [ ] Server hardening: SSH keys only, no password or root login; firewall allows only 22, 80, 443; fail2ban
 - [ ] Automatic OS security updates (`unattended-upgrades`)

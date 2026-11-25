@@ -32,6 +32,9 @@ coverage/
 .claude/settings.local.json
 
 ### Spikes ###
+spikes/**/target/
+# Presigned URLs are temporary credentials.
+spikes/r2-presign/presigned.json
 # Large test media stays out of git history; upload it to the host directly.
 spikes/tv-check/media/test-large.jpg
 # Photos of the TV taken during the spike (private; results go into the feature file as text).
