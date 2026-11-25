@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signage CMS Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one wide system diagram first, then compact reference tables grouped by layer */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1b2230;
+  --muted: #5b6577;
+  --line: #8a93a3;
+  --border: #d9dde4;
+  --client: #2f6fd6;   --client-bg: #eaf1fd;
+  --server: #46505f;   --server-bg: #f1f3f6;
+  --store: #1e8a5a;    --store-bg: #e7f5ee;
+  --ext: #b86a12;      --ext-bg: #fbf1e3;
+  --chip-bg: #e3e7ee;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181d26; --fg: #e4e8ef; --muted: #9aa3b2; --line: #77819a; --border: #2c3442;
+    --client: #7aa7f2; --client-bg: #18253d;
+    --server: #b4bccb; --server-bg: #1f2530;
+    --store: #5cc795;  --store-bg: #15291f;
+    --ext: #e3a457;    --ext-bg: #2c2114;
+    --chip-bg: #2a3240;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181d26; --fg: #e4e8ef; --muted: #9aa3b2; --line: #77819a; --border: #2c3442;
+  --client: #7aa7f2; --client-bg: #18253d;
+  --server: #b4bccb; --server-bg: #1f2530;
+  --store: #5cc795;  --store-bg: #15291f;
+  --ext: #e3a457;    --ext-bg: #2c2114;
+  --chip-bg: #2a3240;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 32px; }
+header { display: grid; gap: 6px; }
+h1 { font-size: 1.75rem; font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; font-weight: 600; margin: 0; }
+.lede { color: var(--muted); margin: 0; max-width: 68ch; }
+.figure { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: grid; gap: 12px; }
+.scroll { overflow-x: auto; }
+svg.arch { display: block; width: 100%; min-width: 980px; height: auto; font-family: var(--font-body); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; }
+.sw.client { background: var(--client-bg); border-color: var(--client); }
+.sw.server { background: var(--server-bg); border-color: var(--server); }
+.sw.store { background: var(--store-bg); border-color: var(--store); }
+.sw.ext { background: var(--ext-bg); border-color: var(--ext); }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* SVG styling through tokens */
+.b-client { fill: var(--client-bg); stroke: var(--client); stroke-width: 1.5; }
+.b-server { fill: var(--server-bg); stroke: var(--server); stroke-width: 1.5; }
+.b-store { fill: var(--store-bg); stroke: var(--store); stroke-width: 1.5; }
+.b-ext { fill: var(--ext-bg); stroke: var(--ext); stroke-width: 1.5; }
+.vps { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.chip { fill: var(--chip-bg); stroke: none; }
+.t-title { fill: var(--fg); font-size: 14px; font-weight: 600; }
+.t-sub { fill: var(--muted); font-size: 11.5px; }
+.t-chip { fill: var(--fg); font-size: 11px; font-family: var(--font-mono); }
+.t-label { fill: var(--muted); font-size: 11px; font-family: var(--font-mono); }
+.t-zone { fill: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; }
+.edge { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.edge.direct { stroke-dasharray: 5 4; }
+.arrowhead { fill: var(--line); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card h2 { display: flex; align-items: center; gap: 8px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; }
+dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 14px; }
+dt { font-family: var(--font-mono); font-size: 13px; color: var(--fg); }
+dd { margin: 0; color: var(--muted); min-width: 0; }
+.status { display: grid; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-size: 14px; }
+.pill { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.pill.done { color: var(--store); border-color: var(--store); }
+.pill.next { color: var(--client); border-color: var(--client); }
+.pill.open { color: var(--ext); border-color: var(--ext); }
+@media (max-width: 480px) { dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 8px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Digital Signage CMS architecture</h1>
+    <p class="lede">The target production setup: one VPS running Docker Compose, object storage outside it, and two browser apps. It's a modular monolith: one Spring Boot API, one PostgreSQL database, and no message brokers.</p>
+  </header>
+
+  <section class="figure" aria-label="System diagram">
+    <div class="scroll">
+      <svg class="arch" viewBox="0 0 1140 730" role="img" aria-labelledby="archTitle">
+        <title id="archTitle">Admin UI and Player call the API through Caddy on a VPS; the API uses Keycloak, PostgreSQL and Cloudflare R2; files go directly between browsers and R2.</title>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="arrowhead" d="M0 0 L10 5 L0 10 z"/>
+          </marker>
+        </defs>
+
+        <!-- Edges first, so boxes sit on top -->
+        <path class="edge direct" d="M110 110 V36 H990 V176" marker-end="url(#ah)"/>
+        <text class="t-label" x="560" y="28" text-anchor="middle">PUT file directly with a presigned URL (~15 min)</text>
+
+        <path class="edge direct" d="M110 550 V700 H1120 V250 H1104" marker-end="url(#ah)"/>
+        <text class="t-label" x="600" y="692" text-anchor="middle">GET media files: public, immutable, long cache</text>
+
+        <path class="edge" d="M200 170 H250 V290 H316" marker-end="url(#ah)"/>
+        <path class="edge" d="M200 480 H250 V350 H316" marker-end="url(#ah)"/>
+        <text class="t-label" x="226" y="324">HTTPS</text>
+
+        <path class="edge" d="M385 240 V134 H506" marker-end="url(#ah)"/>
+        <text class="t-label" x="392" y="200">/auth</text>
+
+        <path class="edge" d="M450 300 H506" marker-end="url(#ah)"/>
+        <text class="t-label" x="478" y="292" text-anchor="middle">/v1</text>
+
+        <path class="edge" d="M655 210 V176" marker-end="url(#ah)"/>
+        <text class="t-label" x="664" y="197">JWKS: verify JWT</text>
+
+        <path class="edge" d="M655 410 V486" marker-end="url(#ah)"/>
+        <text class="t-label" x="664" y="452">JPA + JdbcClient</text>
+
+        <path class="edge" d="M800 250 H876" marker-end="url(#ah)"/>
+        <text class="t-label" x="840" y="242" text-anchor="middle">S3 API</text>
+
+        <path class="edge" d="M880 450 H834" marker-end="url(#ah)"/>
+
+        <!-- Clients -->
+        <text class="t-zone" x="20" y="92">CLIENTS (BROWSERS)</text>
+        <rect class="b-client" x="20" y="110" width="180" height="120" rx="8"/>
+        <text class="t-title" x="34" y="134">Admin UI</text>
+        <text class="t-sub" x="34" y="154">React + TypeScript</text>
+        <text class="t-sub" x="34" y="173">Login: OIDC + PKCE</text>
+        <text class="t-sub" x="34" y="191">/v1/admin/** with JWT</text>
+        <text class="t-sub" x="34" y="209">uploads go straight to R2</text>
+
+        <rect class="b-client" x="20" y="420" width="180" height="130" rx="8"/>
+        <text class="t-title" x="34" y="444">Player (TV, mini PC, Pi)</text>
+        <text class="t-sub" x="34" y="464">React + TS, lightweight</text>
+        <text class="t-sub" x="34" y="482">pairs with a 6-char code</text>
+        <text class="t-sub" x="34" y="500">/v1/player/** device token</text>
+        <text class="t-sub" x="34" y="518">polls with ETag (304)</text>
+        <text class="t-sub" x="34" y="536">service worker offline cache</text>
+
+        <!-- VPS boundary -->
+        <rect class="vps" x="290" y="60" width="540" height="610" rx="12"/>
+        <text class="t-zone" x="306" y="84">VPS · DOCKER COMPOSE · 4–8 GB RAM</text>
+
+        <rect class="b-server" x="320" y="240" width="130" height="150" rx="8"/>
+        <text class="t-title" x="334" y="266">Caddy</text>
+        <text class="t-sub" x="334" y="286">reverse proxy</text>
+        <text class="t-sub" x="334" y="304">automatic HTTPS</text>
+        <text class="t-sub" x="334" y="322">serves the static</text>
+        <text class="t-sub" x="334" y="340">admin-ui and</text>
+        <text class="t-sub" x="334" y="358">player-ui builds</text>
+
+        <rect class="b-server" x="510" y="96" width="290" height="76" rx="8"/>
+        <text class="t-title" x="524" y="120">Keycloak</text>
+        <text class="t-sub" x="524" y="140">OIDC identity provider, realm from JSON</text>
+        <text class="t-sub" x="524" y="158">signup, login, issues JWTs</text>
+
+        <rect class="b-server" x="510" y="210" width="290" height="200" rx="8"/>
+        <text class="t-title" x="524" y="234">CMS API</text>
+        <text class="t-sub" x="524" y="253">Spring Boot 4.2 · Java 25 · virtual threads</text>
+        <text class="t-sub" x="524" y="271">modular monolith, checked by Spring Modulith</text>
+        <g>
+          <rect class="chip" x="524" y="284" width="84" height="24" rx="4"/><text class="t-chip" x="566" y="300" text-anchor="middle">organization</text>
+          <rect class="chip" x="615" y="284" width="84" height="24" rx="4"/><text class="t-chip" x="657" y="300" text-anchor="middle">media</text>
+          <rect class="chip" x="706" y="284" width="84" height="24" rx="4"/><text class="t-chip" x="748" y="300" text-anchor="middle">playlist</text>
+          <rect class="chip" x="524" y="315" width="84" height="24" rx="4"/><text class="t-chip" x="566" y="331" text-anchor="middle">screen</text>
+          <rect class="chip" x="615" y="315" width="84" height="24" rx="4"/><text class="t-chip" x="657" y="331" text-anchor="middle">plan</text>
+          <rect class="chip" x="706" y="315" width="84" height="24" rx="4"/><text class="t-chip" x="748" y="331" text-anchor="middle">player</text>
+          <rect class="chip" x="524" y="346" width="84" height="24" rx="4"/><text class="t-chip" x="566" y="362" text-anchor="middle">security</text>
+          <rect class="chip" x="615" y="346" width="84" height="24" rx="4"/><text class="t-chip" x="657" y="362" text-anchor="middle">storage</text>
+          <rect class="chip" x="706" y="346" width="84" height="24" rx="4"/><text class="t-chip" x="748" y="362" text-anchor="middle">common</text>
+        </g>
+        <text class="t-sub" x="524" y="394">Actuator health · JSON logs with request ID</text>
+
+        <rect class="b-store" x="510" y="490" width="290" height="100" rx="8"/>
+        <text class="t-title" x="524" y="514">PostgreSQL</text>
+        <text class="t-sub" x="524" y="534">shared schema, organization_id everywhere</text>
+        <text class="t-sub" x="524" y="552">schema only through Flyway migrations</text>
+        <text class="t-sub" x="524" y="570">atomic quota counters, @Version locking</text>
+
+        <!-- Outside the VPS -->
+        <text class="t-zone" x="880" y="168">EXTERNAL SERVICES</text>
+        <rect class="b-store" x="880" y="180" width="220" height="140" rx="8"/>
+        <text class="t-title" x="894" y="204">Cloudflare R2</text>
+        <text class="t-sub" x="894" y="224">object storage, S3 API</text>
+        <text class="t-sub" x="894" y="242">MinIO locally and in CI</text>
+        <text class="t-sub" x="894" y="260">keys org/{orgId}/media/…</text>
+        <text class="t-sub" x="894" y="278">behind MediaStorage interface</text>
+        <text class="t-sub" x="894" y="296">credentials only in the API</text>
+
+        <rect class="b-ext" x="880" y="390" width="220" height="110" rx="8"/>
+        <text class="t-title" x="894" y="414">GitHub + Actions</text>
+        <text class="t-sub" x="894" y="434">PR: build, tests, OpenAPI check</text>
+        <text class="t-sub" x="894" y="452">lint, dependency scan</text>
+        <text class="t-sub" x="894" y="470">main: push images, deploy</text>
+        <text class="t-sub" x="894" y="488">to the demo VPS</text>
+
+        <rect class="b-ext" x="880" y="530" width="220" height="56" rx="8"/>
+        <text class="t-title" x="894" y="553">Sentry</text>
+        <text class="t-sub" x="894" y="573">error tracking (free tier)</text>
+
+        <rect class="b-ext" x="880" y="600" width="220" height="56" rx="8"/>
+        <text class="t-title" x="894" y="623">Uptime check</text>
+        <text class="t-sub" x="894" y="643">pings /actuator/health</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw client"></i>Browser app</span>
+      <span><i class="sw server"></i>Container on the VPS</span>
+      <span><i class="sw store"></i>Data store</span>
+      <span><i class="sw ext"></i>Tooling and operations</span>
+      <span>Solid arrow: through the API · Dashed arrow: browser talks to storage directly</span>
+    </div>
+    <p class="note">Locally, the same Compose file runs PostgreSQL, MinIO (in place of R2), Keycloak and Mailpit, which catches Keycloak's emails. The player never talks to Keycloak; it uses only its device token.</p>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2><i class="dot" style="background: var(--server)"></i>Backend</h2>
+      <dl>
+        <dt>Java 25</dt><dd>LTS, with virtual threads switched on</dd>
+        <dt>Spring Boot 4.2</dt><dd>Web MVC (blocking), Validation, Actuator</dd>
+        <dt>Spring Security</dt><dd>OAuth2 resource server, stateless JWT, method-level roles</dd>
+        <dt>Spring Modulith</dt><dd>checks module boundaries and cycles in a test</dd>
+        <dt>JPA / Hibernate</dt><dd>CRUD and <code>@Version</code> optimistic locking</dd>
+        <dt>JdbcClient</dt><dd>set-based SQL: quotas, item reorder, cleanup job</dd>
+        <dt>AWS SDK v2</dt><dd>S3 client for R2 and MinIO</dd>
+        <dt>Maven</dt><dd>build, with the Maven wrapper</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h2><i class="dot" style="background: var(--client)"></i>Frontends and contract</h2>
+      <dl>
+        <dt>React + TS</dt><dd>admin-ui and player-ui, separate apps, strict mode</dd>
+        <dt>openapi.yaml</dt><dd>hand-written contract, source of truth</dd>
+        <dt>Generated types</dt><dd>TypeScript API types come from the contract</dd>
+        <dt>Service worker</dt><dd>player offline cache: shell, playlist, media</dd>
+        <dt>ESLint, Prettier</dt><dd>lint and formatting</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h2><i class="dot" style="background: var(--store)"></i>Data and identity</h2>
+      <dl>
+        <dt>PostgreSQL</dt><dd>one database, shared schema, tenant column</dd>
+        <dt>Flyway</dt><dd>versioned migrations, <code>ddl-auto=validate</code></dd>
+        <dt>Cloudflare R2</dt><dd>production files, presigned PUT, public reads</dd>
+        <dt>MinIO</dt><dd>R2 stand-in for local work and CI</dd>
+        <dt>Keycloak</dt><dd>OIDC, signup, realm exported as JSON</dd>
+        <dt>Mailpit</dt><dd>local and CI mail catcher for Keycloak</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h2><i class="dot" style="background: var(--ext)"></i>Quality, delivery, operations</h2>
+      <dl>
+        <dt>JUnit 5, Mockito</dt><dd>unit tests, AssertJ assertions</dd>
+        <dt>Testcontainers</dt><dd>PostgreSQL, MinIO, a few Keycloak tests</dd>
+        <dt>ArchUnit</dt><dd>rules Modulith can't express</dd>
+        <dt>Vitest, RTL</dt><dd>frontend unit and component tests</dd>
+        <dt>Spotless</dt><dd>Palantir Java Format, enforced in CI</dd>
+        <dt>GitHub Actions</dt><dd>CI on every PR, deploy from main</dd>
+        <dt>Docker Compose</dt><dd>local stack and production VPS</dd>
+        <dt>Sentry, uptime</dt><dd>errors and an external health check</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="card status">
+    <h2>Where it stands (25 Nov 2026)</h2>
+    <div class="row"><span class="pill done">Exists</span><span><code>api/</code> skeleton: Spring Boot, Maven wrapper, Actuator health. It still runs on Java 21; the move to Java 25 and Boot 4.2 comes in F-02.</span></div>
+    <div class="row"><span class="pill next">Planned</span><span><code>admin-ui/</code>, <code>player-ui/</code>, <code>contracts/</code>, <code>infra/</code> and CI. Each folder is created when its first feature starts.</span></div>
+    <div class="row"><span class="pill open">Open</span><span>Hosting provider for the VPS, and self-hosted PostgreSQL vs a managed one such as Neon for production (decide at F-10).</span></div>
+  </section>
+</div>
+
+</html>

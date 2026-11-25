@@ -8,7 +8,7 @@ The goal is a working, production-ready multi-tenant MVP, built end to end as ha
 
 **This file holds the plan, not the feature details.** Every feature has its own file in `docs/features/`, and the feature ID is its execution order (F-01 to F-34; every dependency has a lower number). Requirements, acceptance criteria, tasks and tests live only there. See `docs/features/README.md` for the ordered index.
 
-**Scope stays whole.** The full MVP is estimated at about 175 hours, roughly 7 weeks at 25 hours a week. With no fixed date, nothing is cut. If a milestone takes longer, the target dates move and the Definition of Done stays the same.
+**Scope stays whole.** The full MVP is estimated at about 178 hours, roughly 7 weeks at 25 hours a week. With no fixed date, nothing is cut. If a milestone takes longer, the target dates move and the Definition of Done stays the same.
 
 **How we deliver**
 
@@ -133,7 +133,7 @@ Dates are pacing targets. M4 and M5 fall over Christmas and New Year, so expect 
 
 **Milestones and exit criteria** (a milestone is done only when its exit criteria are shown on the demo environment)
 
-1. **M0 Walking skeleton** (target 23 Nov to 2 Dec, about 38 h): F-01 to F-10.
+1. **M0 Walking skeleton** (target 23 Nov to 2 Dec, about 40 h): F-01 to F-10.
    - Exit: sign up, log in, see your organization from `GET /v1/admin/me` in the deployed admin UI. CI is green on main. Both spikes are written up.
    - Learn: Maven and Spring Boot setup, Flyway, Docker Compose, Testcontainers, GitHub Actions, Spring Modulith, OAuth2 resource server with JWT, Keycloak, a Linux VPS behind Caddy.
 2. **M1 Upload and quotas** (target 3 to 8 Dec, about 22 h): F-11 to F-13.
@@ -148,7 +148,7 @@ Dates are pacing targets. M4 and M5 fall over Christmas and New Year, so expect 
 5. **M4 Offline, media management, security** (target 25 Dec to 3 Jan, about 35 h): F-25 to F-31.
    - Exit: unplug the network and the player keeps playing. Rename, archive, replace and delete work with confirmation. Abandoned uploads are cleaned up. Rate limits and security headers are on.
    - Learn: service workers, scheduled jobs with `SKIP LOCKED`, side effects outside a transaction, CORS and security headers, dependency and image scanning.
-6. **M5 Production-ready MVP** (target 4 to 9 Jan, about 20 h): F-32 to F-34.
+6. **M5 Production-ready MVP** (target 4 to 9 Jan, about 21 h): F-32 to F-34.
    - Exit: the end-to-end suite is green, metrics, alerts and backups work, a restore has been tested, README and ADRs are published, and the home TV has run the product for a week without being touched.
    - Learn: Actuator and Micrometer, backup and restore, end-to-end tests in CI, release tagging.
 

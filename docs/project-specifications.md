@@ -19,7 +19,7 @@ This creates wasted time, outdated content and inconsistent screens. The Digital
 
 **Testing:** during development the product is tested on the developer's home TV. A pilot at the friend's bar comes at a late stage, after the MVP.
 
-**Goal:** a deployed, production-ready MVP, built as a real multi-tenant SaaS and usable as a portfolio project while job hunting. Estimated at about 175 hours (roughly 7 weeks at 25 hours a week), in 34 features run in order (`docs/features/`), with no hard deadline: the dates in `docs/Roadmap/Roadmap.md` are pacing targets, and scope is not cut. Two release gates: Demo MVP (live demo, verified on the home TV) and Public launch (what open signup needs).
+**Goal:** a deployed, production-ready MVP, built as a real multi-tenant SaaS and usable as a portfolio project while job hunting. Estimated at about 178 hours (roughly 7 weeks at 25 hours a week), in 34 features run in order (`docs/features/`), with no hard deadline: the dates in `docs/Roadmap/Roadmap.md` are pacing targets, and scope is not cut. Two release gates: Demo MVP (live demo, verified on the home TV) and Public launch (what open signup needs).
 
 ## Users
 

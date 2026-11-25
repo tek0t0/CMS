@@ -67,7 +67,7 @@ Any business that runs digital screens has the same problem: bars and restaurant
 
 ### Goals
 
-- A deployed, production-ready MVP built as a **real multi-tenant SaaS** with self-service signup and a Free plan. Estimated at about 175 hours (roughly 7 weeks at 25 hours a week), in 34 features run in order (`docs/features/`). There is no hard deadline: the roadmap dates are pacing targets, scope is not cut, and dates move instead.
+- A deployed, production-ready MVP built as a **real multi-tenant SaaS** with self-service signup and a Free plan. Estimated at about 178 hours (roughly 7 weeks at 25 hours a week), in 34 features run in order (`docs/features/`). There is no hard deadline: the roadmap dates are pacing targets, scope is not cut, and dates move instead.
 - Two release gates (see `docs/Roadmap/Roadmap.md`): the **Demo MVP**, a live demo verified on a real TV (the developer's home TV), and the **Public launch**, which adds what open signup needs (single-use activation codes, account and data deletion, legal pages, abuse monitoring).
 - Production-grade engineering: tests for every business rule, CI, migrations, observability, security basics and a documented API contract.
 - Reliability on bad networks as the main differentiator (offline caching, server-driven validity windows).

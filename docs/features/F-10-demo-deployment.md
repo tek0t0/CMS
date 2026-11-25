@@ -6,7 +6,7 @@
 | **Milestone** | M0 Walking skeleton |
 | **Type** | Feature |
 | **Priority** | Must |
-| **Estimate** | 5 h |
+| **Estimate** | 7 h |
 | **Depends on** | F-06, F-09 |
 | **Unblocks** | F-31, F-32; every feature checked on the demo |
 | **Branch** | `feature/f-10-demo-deployment` |
@@ -23,6 +23,8 @@
 - Self-registration is **off** in production until the Public launch gate (open signup needs terms, takedown and abuse monitoring first). Accounts are created by the platform operator in Keycloak, with the email already marked verified and the password set by the operator: the developer's own, and one shared demo account for reviewers (FREE plan limits). Signup itself is built and tested locally and in CI.
 - No email provider in production until the Public launch gate (no signup, no self-service password reset needed). Locally and in CI, Keycloak sends mail to Mailpit (F-05).
 - One environment during the MVP: every merge to main deploys to it. There is no real customer before the MVP. The staging/production split (release-tag deploys, rollback) is planned before the first customer pilot (roadmap backlog item 1).
+- Hosting candidate (price check, Nov 2026, ex VAT): **Hetzner CX33** (4 vCPU, 8 GB, 80 GB) at about €8.49 + €0.50 IPv4 a month, EU data centers. Contabo is cheaper (about €5.50–6.60 for 8 GB) but known for oversold CPU and slower disks; DigitalOcean and Linode are about $48 for 8 GB. Re-check prices and availability when the feature starts.
+- Open: self-hosted PostgreSQL on the VPS vs managed PostgreSQL (for example Neon) for production. Managed takes over backups and point-in-time restore; self-hosted keeps everything on one box and shows ops skills. The player polls constantly, so a serverless database never scales to zero and the free tier likely isn't enough. Decide at the start of this feature. Development and CI stay on Docker Compose and Testcontainers either way.
 
 ## Acceptance criteria
 
@@ -39,10 +41,17 @@
 - [ ] Production realm with self-registration off; your account and the shared demo account created in Keycloak
 - [ ] Deploy job on main
 - [ ] Production configuration for the R2 bucket from F-03 (endpoint, scoped token, public base URL); CORS allows PUT from the admin origin and GET from the player origin
+- [ ] Decide self-hosted vs managed PostgreSQL for production (see Decisions)
+- [ ] Server hardening: SSH keys only, no password or root login; firewall allows only 22, 80, 443; fail2ban
+- [ ] Automatic OS security updates (`unattended-upgrades`)
+- [ ] `.env` with production secrets on the server only, never committed, restrictive file permissions
+- [ ] Operations runbook (`docs/runbooks/server-operations.md`), first version: how to rebuild the server from `infra/` (provision, harden, deploy). F-32 adds backup, restore and the recurring tasks.
+
+Backups, the restore test, the disk-space alert and the recurring operations tasks are in F-32. Until then the demo database has no backups, which is acceptable while it holds only test data.
 
 ## Tests
 
-Health check green after a deploy; HTTPS valid on every hostname; Keycloak memory measured on the server (warn above 70% of server memory).
+Health check green after a deploy; HTTPS valid on every hostname; Keycloak memory measured on the server (warn above 70% of server memory); SSH password login and closed ports are refused from outside.
 
 ## Learning focus
 

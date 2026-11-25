@@ -21,7 +21,7 @@ Each file is the only place its details live: requirements, business rules, deci
 | [F-07](F-07-api-foundation.md) | API foundation | Feature | M0 | 6 h | F-05, F-06 | Not started |
 | [F-08](F-08-auth-tenancy-provisioning.md) | Authentication, tenancy and organization provisioning | Feature | M0 | 7 h | F-05, F-07 | Not started |
 | [F-09](F-09-admin-ui-shell.md) | Admin UI shell | Feature | M0 | 6 h | F-08 | Not started |
-| [F-10](F-10-demo-deployment.md) | Demo deployment | Feature | M0 | 5 h | F-06, F-09 | Not started |
+| [F-10](F-10-demo-deployment.md) | Demo deployment | Feature | M0 | 7 h | F-06, F-09 | Not started |
 | [F-11](F-11-plans-entitlements-quotas.md) | Plans, entitlements and quotas | Feature | M1 | 8 h | F-08, F-09 | Not started |
 | [F-12](F-12-media-upload-api.md) | Media upload API | Feature | M1 | 9 h | F-03, F-11 | Not started |
 | [F-13](F-13-media-upload-ui.md) | Media upload UI | Feature | M1 | 5 h | F-09, F-12 | Not started |
@@ -43,11 +43,11 @@ Each file is the only place its details live: requirements, business rules, deci
 | [F-29](F-29-media-delete.md) | Media delete | Feature | M4 | 5 h | F-27, F-28 | Not started |
 | [F-30](F-30-replace-file.md) | Replace file | Feature | M4 | 5 h | F-28, F-29 | Not started |
 | [F-31](F-31-security-hardening.md) | Security hardening | Feature | M4 | 6 h | F-10, F-20 | Not started |
-| [F-32](F-32-observability-and-operations.md) | Observability and operations | Feature | M5 | 6 h | F-10 | Not started |
+| [F-32](F-32-observability-and-operations.md) | Observability and operations | Feature | M5 | 7 h | F-10 | Not started |
 | [F-33](F-33-documentation-and-portfolio.md) | Documentation and portfolio | Docs | M5 | 6 h | F-01 to F-32 | Not started |
 | [F-34](F-34-end-to-end-tests-and-release.md) | End-to-end tests and release | Feature | M5 | 8 h | F-01 to F-33 | Not started |
 
-Total: about 175 hours.
+Total: about 178 hours.
 
 ## Feature file template
 
