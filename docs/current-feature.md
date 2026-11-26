@@ -8,7 +8,7 @@ _No feature in progress. Pick the next one from `docs/features/README.md`._
 
 ## Next
 
-F-04 ADR baseline. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
+F-05 Local environment and schema baseline. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
 
 Before F-05: install Docker Desktop (not on the dev machine yet; F-05 runs PostgreSQL, MinIO and Keycloak in containers).
 
@@ -20,3 +20,4 @@ Carried over from F-01, before the customer pilot: autostart after a power cut o
 - **F-01 Spike: Real TV check** (done, 2026-11-25): GO for the Demo MVP; the Sony Bravia (Android TV 12) runs the player in Signital Player Browser (modern JS, service worker, images, rotation, H.264 video), but nothing autostarts after a power cut, which must be solved before the pilot. [spec](features/F-01-spike-real-tv-check.md)
 - **F-02 Build tooling and platform upgrade** (done, 2026-11-25): backend renamed to `io.github.tek0t0:signage-api` and moved to Java 25 and Spring Boot 4.2.0 with virtual threads, Spotless with Palantir Java Format, unit and integration tests split between Surefire and Failsafe, and LF line endings via `.gitattributes`. [spec](features/F-02-build-tooling-and-platform-upgrade.md)
 - **F-03 Spike: R2 presigned PUT** (done, 2026-11-25): GO; browser uploads with presigned PUT work on an EU-jurisdiction R2 bucket, including parallel uploads, with 10 quirks recorded for F-12 (jurisdiction in the endpoint, signed headers must be CORS-allowed, verbose R2 errors, MinIO allows all CORS origins). [spec](features/F-03-spike-r2-presigned-put.md)
+- **F-04 ADR baseline** (done, 2026-11-26): `docs/adr/` with a template, ADR-001 to ADR-009 and an index, linked from the README; ADR-007 Decided (React), ADR-005 counter mechanism proposed until F-11, ADR-008 Proposed until F-21. [spec](features/F-04-adr-baseline.md)

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Not started |
+| **Status** | Done |
 | **Milestone** | M0 Walking skeleton |
 | **Type** | Docs |
 | **Priority** | Must |
@@ -40,9 +40,9 @@ Background and alternatives: `docs/Roadmap/Tech stack review.md`.
 
 ## Tasks
 
-- [ ] ADR template (status, context, decision, consequences)
-- [ ] ADR-001 to ADR-009, one file each (`docs/adr/ADR-001-modular-monolith.md` and so on)
-- [ ] Link from `README.md`
+- [x] ADR template (status, context, decision, consequences)
+- [x] ADR-001 to ADR-009, one file each (`docs/adr/ADR-001-modular-monolith.md` and so on)
+- [x] Link from `README.md`
 
 ## Learning focus
 
@@ -50,4 +50,16 @@ Writing ADRs: stating the context and the trade-off, not just the choice.
 
 ## Open points
 
-- ADRs are docs, so the assistant may draft them directly if you want.
+- ADRs are docs, so the assistant may draft them directly if you want. Resolved: the assistant drafted them, the developer reviewed them.
+
+## Outcome
+
+Wrote `docs/adr/` with a template, ADR-001 to ADR-009 and an index (`docs/adr/README.md`), linked from the root `README.md`. From now on `docs/adr/` is the source for these decisions, not the table above.
+
+Decisions made during the work:
+
+- **Template:** status, date, related, context, decision, alternatives considered, consequences (positive, negative), revisit when. A replaced ADR is marked "Superseded by ADR-xxx", never edited away.
+- **ADR-007** is Decided (React): F-01 showed the TV browser handles modern JS, so the Preact fallback is not needed.
+- **ADR-005** stays "Decided (counter mechanism: proposed until F-11)"; F-11's concurrency tests confirm the conditional `UPDATE`.
+- **ADR-008** stays Proposed until F-21 confirms it on the TV. The content hash also covers `showWatermark` and `rotation`; CORS must expose `Date` and `ETag` if the player runs on another origin.
+- **Doc fix:** the tech stack review maps the JdbcClient work as "F-11, F-27, F-15"; per the index, F-15 is the playlist items API and F-27 the upload cleanup job. The ADRs follow the index.

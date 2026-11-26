@@ -1,0 +1,49 @@
+# ADR-006: Contract-first OpenAPI with generated TypeScript types
+
+| | |
+| --- | --- |
+| **Status** | Decided |
+| **Date** | 2026-11-26 |
+| **Related** | F-06 (CI), F-07 (API foundation), `docs/coding-standards.md` (API) |
+
+## Context
+
+Three apps share one API: the Spring Boot backend, the admin UI and the player. They live in separate folders and must not import each other's code. If the TypeScript types are written by hand, client and server drift apart silently.
+
+The API is also part of the portfolio: reviewers should be able to read a clear, published contract. Errors need one consistent shape with stable machine-readable codes.
+
+## Decision
+
+- `contracts/openapi.yaml` is written by hand and is the source of truth for the API.
+- Any API change starts in the contract, then the backend and the frontends, ideally in the same commit.
+- TypeScript types for both UIs are generated from the contract, never written by hand.
+- CI verifies that the running backend matches the contract (contract validation in F-06/F-07).
+- Errors use RFC 9457 Problem Details with a stable `code` field; paths are versioned (`/v1/admin/**`, `/v1/player/**`).
+- The contract is published (for example Swagger UI) for reviewers.
+
+## Alternatives considered
+
+| Option | Why not |
+| --- | --- |
+| Code-first (springdoc generates the spec from controllers) | Less upfront work, but the contract becomes a by-product of the implementation; API design is not reviewed on its own |
+| Generate Java server stubs from the contract | Forces generated interfaces and DTO styles on the backend; harder to keep records and validation idiomatic |
+| Hand-written TypeScript types | Drift between client and server is found only at runtime |
+| GraphQL or gRPC | Overkill for a small CRUD API; worse fit for cache-friendly player polling with ETags |
+
+## Consequences
+
+**Positive**
+
+- API design is discussed and reviewed before code.
+- Frontends get compile-time errors when the contract changes.
+- A readable, published contract for reviewers.
+
+**Negative**
+
+- The contract and the Java DTOs are maintained by hand on the server side; only the CI check keeps them aligned.
+- Contract validation in CI is extra setup and must be kept fast.
+- Every API change touches at least three places (contract, backend, frontend).
+
+**Revisit when**
+
+- Keeping Java DTOs aligned by hand becomes a frequent source of CI failures (consider generating server models).
