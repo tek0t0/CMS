@@ -18,7 +18,7 @@ The F-03 spike confirmed that browser uploads with presigned PUT work on an EU-j
 
 - Three-step upload: **initiate** (API checks role, type, size, name and quota, inserts `PENDING` media, returns a presigned PUT URL valid about 15 minutes), **upload** (browser PUTs straight to storage), **finalize** (API checks the object with HEAD and magic bytes, then marks it `READY` or `FAILED`). Finalize is idempotent.
 - Storage is accessed through a `MediaStorage` interface with one S3 implementation on the AWS SDK for Java v2.
-- Production uses Cloudflare R2; local development and CI use MinIO (path-style access).
+- Production uses Cloudflare R2; local development and CI use MinIO (path-style access). **Amended 2026-11-27 by [ADR-010](ADR-010-seaweedfs-local-s3.md):** MinIO images are no longer pullable; SeaweedFS replaces it locally and in CI.
 - The S3 endpoint and the public base URL are separate configuration values.
 - Every upload gets a new, unguessable key (`org/{orgId}/media/{uuid}`); content per key is immutable, so long `Cache-Control` headers are safe. Replacing a file writes a new key.
 - Public URLs are returned only for `READY` media. A scheduled cleanup job marks expired `PENDING` uploads `ABANDONED`, releases quota and retries failed deletes.

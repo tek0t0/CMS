@@ -15,6 +15,7 @@ import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3Configuration;
 import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -33,6 +34,9 @@ import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignReques
  *
  * <p>Configuration comes from environment variables, or from a .env file in the working directory (git-ignored).
  * The secret is never printed.
+ *
+ * <p>Optional {@code S3_ENDPOINT} (for example {@code http://127.0.0.1:8333} for the local SeaweedFS, ADR-010)
+ * replaces the R2 endpoint and switches on path-style URLs; {@code R2_ACCOUNT_ID} is then not needed.
  */
 public class R2Spike {
 
@@ -70,6 +74,7 @@ public class R2Spike {
         try (S3Presigner presigner = S3Presigner.builder()
                 .endpointOverride(config.endpoint())
                 .region(Region.of("auto"))
+                .serviceConfiguration(config.s3Configuration())
                 .credentialsProvider(config.credentials())
                 .build()) {
             for (Path file : files) {
@@ -115,6 +120,7 @@ public class R2Spike {
         try (S3Client s3 = S3Client.builder()
                 .endpointOverride(config.endpoint())
                 .region(Region.of("auto"))
+                .serviceConfiguration(config.s3Configuration())
                 .credentialsProvider(config.credentials())
                 .build()) {
             HeadObjectResponse head =
@@ -179,7 +185,13 @@ public class R2Spike {
         System.out.println("Usage: presign [--minutes N] <file>...  |  head <key>");
     }
 
-    private record Config(String accountId, String accessKeyId, String secretAccessKey, String bucket, String publicBaseUrl) {
+    private record Config(
+            String endpointOverride,
+            String accountId,
+            String accessKeyId,
+            String secretAccessKey,
+            String bucket,
+            String publicBaseUrl) {
 
         static Config load() throws IOException {
             Map<String, String> values = new HashMap<>();
@@ -194,8 +206,13 @@ public class R2Spike {
                 }
             }
             values.putAll(System.getenv()); // real environment variables win over .env
+            String endpointOverride = values.get("S3_ENDPOINT");
+            if (endpointOverride != null && endpointOverride.isBlank()) {
+                endpointOverride = null;
+            }
             return new Config(
-                    required(values, "R2_ACCOUNT_ID"),
+                    endpointOverride,
+                    endpointOverride == null ? required(values, "R2_ACCOUNT_ID") : values.get("R2_ACCOUNT_ID"),
                     required(values, "R2_ACCESS_KEY_ID"),
                     required(values, "R2_SECRET_ACCESS_KEY"),
                     required(values, "R2_BUCKET"),
@@ -214,9 +231,22 @@ public class R2Spike {
             return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
         }
 
-        /** EU-jurisdiction bucket: note the ".eu." in the S3 endpoint. */
+        /** The override if set; otherwise the EU-jurisdiction R2 endpoint (note the ".eu."). */
         URI endpoint() {
+            if (endpointOverride != null) {
+                return URI.create(endpointOverride);
+            }
             return URI.create("https://" + accountId + ".eu.r2.cloudflarestorage.com");
+        }
+
+        /**
+         * Path-style ({@code host/bucket/key}) for a custom endpoint, because a local host such as 127.0.0.1 has no
+         * {@code bucket.host} names. R2 keeps the SDK default, as tested in F-03.
+         */
+        S3Configuration s3Configuration() {
+            return S3Configuration.builder()
+                    .pathStyleAccessEnabled(endpointOverride != null)
+                    .build();
         }
 
         StaticCredentialsProvider credentials() {
@@ -225,7 +255,7 @@ public class R2Spike {
 
         @Override
         public String toString() {
-            return "Config[accountId=" + accountId + ", bucket=" + bucket + ", secret=***]";
+            return "Config[endpoint=" + endpoint() + ", bucket=" + bucket + ", secret=***]";
         }
     }
 }

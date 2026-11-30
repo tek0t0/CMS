@@ -16,7 +16,7 @@ Each file is the only place its details live: requirements, business rules, deci
 | [F-02](F-02-build-tooling-and-platform-upgrade.md) | Build tooling and platform upgrade | Chore | M0 | 2 h | none | Done |
 | [F-03](F-03-spike-r2-presigned-put.md) | Spike: R2 presigned PUT | Spike | M0 | 1 h | F-02 | Done |
 | [F-04](F-04-adr-baseline.md) | ADR baseline | Docs | M0 | 2 h | none | Done |
-| [F-05](F-05-local-environment-and-schema.md) | Local environment and schema baseline | Feature | M0 | 4 h | F-02 | Not started |
+| [F-05](F-05-local-environment-and-schema.md) | Local environment and schema baseline | Feature | M0 | 4 h | F-02 | In progress |
 | [F-06](F-06-ci-pipeline.md) | CI pipeline | Feature | M0 | 4 h | F-02, F-05 | Not started |
 | [F-07](F-07-api-foundation.md) | API foundation | Feature | M0 | 6 h | F-05, F-06 | Not started |
 | [F-08](F-08-auth-tenancy-provisioning.md) | Authentication, tenancy and organization provisioning | Feature | M0 | 7 h | F-05, F-07 | Not started |

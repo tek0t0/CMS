@@ -23,7 +23,7 @@
 
 - Caching scope: overview, Features E (app shell, last playlist response, every referenced media file; online-only fallback without service worker support).
 - Media URLs are immutable per key, so cache-first is safe.
-- Media comes from another origin (R2, MinIO locally). Their CORS rule allows `GET` from the player origin (set in F-03 and F-05), and the player fetches media in CORS mode. Otherwise cached responses are "opaque", and Chrome counts each one as about 7 MB of storage quota (risk R7).
+- Media comes from another origin (R2, SeaweedFS locally). Their CORS rule allows `GET` from the player origin (set in F-03 and F-05), and the player fetches media in CORS mode. Otherwise cached responses are "opaque", and Chrome counts each one as about 7 MB of storage quota (risk R7).
 - Use the service worker findings in F-01 (Results).
 
 ## Acceptance criteria

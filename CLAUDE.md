@@ -40,7 +40,7 @@ api/          Spring Boot backend (see api/CLAUDE.md)
 admin-ui/     React + TypeScript admin app        (not created yet)
 player-ui/    lightweight React + TypeScript player (not created yet)
 contracts/    hand-written openapi.yaml, source of truth for the API (not created yet)
-infra/        docker-compose (PostgreSQL, MinIO, Keycloak) and Keycloak realm (not created yet)
+infra/        docker-compose (PostgreSQL, SeaweedFS, Keycloak, Mailpit) and Keycloak realm (not created yet)
 docs/         project overview, specifications, ADRs (docs/adr/)
 spikes/       throwaway test pages and experiments from spike features (e.g. spikes/tv-check/); not deployed apps
 ```

@@ -4,13 +4,57 @@ The one feature in progress. Its full spec lives in `docs/features/`; the workfl
 
 ## Now
 
-_No feature in progress. Pick the next one from `docs/features/README.md`._
+**F-05 Local environment and schema baseline** · [spec](features/F-05-local-environment-and-schema.md)
+
+Mode: learning
+Branch: `feature/f-05-local-environment`
+Started: 2026-11-26
+
+### Goal
+
+*As a developer, I want one command to start every dependency, so that each feature runs the same way locally and in CI.*
+
+### Acceptance criteria
+
+- Given a clean clone, when I run `docker compose up`, then PostgreSQL, SeaweedFS (bucket created, public read), Keycloak (realm imported) and Mailpit report healthy.
+- Given SeaweedFS is running, when the F-03 spike page uploads a file with a presigned PUT and the file is fetched without credentials, then both succeed (ADR-010 check).
+- Given a new local signup, then the verification email arrives in the Mailpit inbox and its link verifies the account.
+- Given the API starts, when Flyway runs, then V1 is applied and Hibernate schema validation passes.
+
+### Tasks
+
+- [ ] `infra/docker-compose.yaml` with health checks for PostgreSQL, SeaweedFS, Keycloak, and Mailpit (local mail catcher with a web inbox)
+- [ ] Keycloak realm JSON in `infra/keycloak/`: public `admin-ui` client with PKCE, self-registration on (locally and in CI; production overrides it, see F-10), email verification on, SMTP pointing at Mailpit
+- [x] SeaweedFS init: bucket and anonymous read (download) access
+- [x] SeaweedFS check (ADR-010): presigned PUT from the F-03 spike page, anonymous GET, path-style URLs
+- [ ] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
+- [ ] `V1__init.sql` from the draft, plus the FREE plan seed
+- [ ] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false`
+- [ ] Commands section for `infra/` in the root `CLAUDE.md`
+
+### Decisions and notes
+
+- Docker Desktop installed (2026-11-27): Docker 29.9.3, Compose v5.7.1, daemon running.
+- MinIO image check (2026-11-27): `minio/minio` no longer exists on Docker Hub (API returns "object not found", `docker manifest inspect minio/minio:latest` fails); Quay's tag API needs a login and `docker manifest inspect quay.io/minio/minio:latest` fails too. Pinned `RELEASE.*` tags (2024-12 to 2025-09) are also denied on both registries. Web reports: MinIO stopped publishing community images in Oct 2025, deleted the Docker Hub repos in Sept 2026, and Quay has required authentication since 2026-09-24. So pinning a MinIO tag is not possible; a replacement S3-compatible server for local and CI is needed (decision pending, update the storage ADR).
+- MinIO task scoped down (2026-11-26): no CORS rule (F-03 showed MinIO allows all origins and ignores bucket CORS, so it can't be tested locally; the real rule is set on R2 in F-10) and no path-style setting (an S3 client option, set in F-12).
+- Decided (2026-11-27, ADR-010): SeaweedFS (`chrislusf/seaweedfs`, pinned tag) replaces MinIO locally and in CI. The scope-down above still applies (no CORS rule, path-style is a client option). An extra task checks presigned PUT and anonymous GET against it.
+- Pinned image tags checked 2026-11-27: `postgres:18.7`, `chrislusf/seaweedfs:4.55`, `quay.io/keycloak/keycloak:26.6.4`, `axllent/mailpit:v1.34.0`.
+- SeaweedFS facts from `weed help mini` (4.55): `weed mini` runs everything in one process; `-bucket=<name>` creates the bucket on startup (no init container needed); S3 on 8333 with `/healthz` and `/readyz`; `-s3.config` takes the identities file; telemetry is on by default (`-master.telemetry=false` switches it off); filer metadata lives in `/data`, so the volume must cover `/data`. The image includes `wget` and `curl`.
+- SeaweedFS access tests (2026-11-30, `weed mini`, 4.55, throwaway containers):
+  - Without any credentials, `mini` runs fully open (anyone can PUT and list).
+  - `s3.json` with an admin identity (keys) plus `{"name": "anonymous", "actions": ["Read"]}` gives the R2-like behavior: admin key can write, anonymous GET 200 (missing key: 404 `NoSuchKey`), anonymous PUT and LIST 403, wrong key denied.
+  - `s3.json` with only the anonymous identity is not enough: anonymous GET returns 403.
+  - Unreliable: with `s3.json` alone (no env keys), 4 of 18 starts stayed fully open; cause not found (likely a startup race). With `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` set in the container as well, all runs were enforced, and env-only (no file) fails closed (anonymous GET 403), not open.
+  - `-telemetry=false` is not a valid `mini` flag (container exits). `-master.telemetry=false` is accepted, but the startup line "Reporting anonymous cluster statistics ... once 10 GiB are stored" still appears.
+  - `/readyz` returns 200 about 1 s before `-bucket` has created the bucket (requests in that gap get `NoSuchBucket`). A healthcheck on `/readyz` alone can report healthy too early; a check that an anonymous GET of a missing key returns `NoSuchKey` proves readiness, bucket and anonymous read in one go.
+  - Windows PowerShell 5.1 splits dotted flags like `-master.telemetry=false` when calling `docker run` by hand (`flag provided but not defined: -master`); quote them. Not an issue inside the compose file.
+  - Done (2026-11-30): bucket `signage-media` created by `-bucket`; healthcheck is an anonymous GET of `signage-media/healthcheck-probe` that must return `NoSuchKey` (tested: exit 1 for a wrong bucket, bucket present as soon as `up --wait` returns). Filer UI on `127.0.0.1:8888` kept for browsing (it bypasses S3 auth).
+  - Presigned PUT probe (2026-11-30, scratch copy of the F-03 spike with endpoint `http://127.0.0.1:8333` and path-style on, region `auto` unchanged): PUT 200; public GET 200 with `image/jpeg`; `Content-Type` and `Cache-Control` kept; wrong type, wrong size and changed key all 403 (Content-Length is signed); the same URL works twice until it expires. CORS preflight from `http://localhost:8000` allows the signed headers and exposes `ETag` (SeaweedFS default `-s3.allowedOrigins=*`). Browser run done (2026-11-30): the F-03 spike now takes an optional `S3_ENDPOINT` (custom endpoint plus path-style; R2 unchanged without it); parallel uploads from the spike page, anonymous GET, wrong-file and expired-URL tests completed by the developer; bucket cleaned afterwards.
+  - Approach for the setup (2026-11-30): pass the admin keys as env vars **and** in `s3.json`, and verify after each start that anonymous LIST returns 403.
 
 ## Next
 
-F-05 Local environment and schema baseline. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
-
-Before F-05: install Docker Desktop (not on the dev machine yet; F-05 runs PostgreSQL, MinIO and Keycloak in containers).
+F-06 CI pipeline. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
 
 Carried over from F-01, before the customer pilot: autostart after a power cut on the TV (try Fully Kiosk Browser first), plus autoplay, storage quota, user agent and screensaver checks. See the F-01 Outcome.
 

@@ -513,7 +513,7 @@ sequenceDiagram
     participant UI as Admin UI
     participant API as CMS API
     participant DB as PostgreSQL
-    participant S3 as Object Storage (R2 / MinIO)
+    participant S3 as Object Storage (R2 / SeaweedFS)
 
     UI->>API: POST /media/uploads (filename, type, size, name?)
     API->>API: Check role, allowed type, size limit, name rules
@@ -540,7 +540,7 @@ Rules:
 - Content is immutable per key, so long `Cache-Control` headers are safe.
 - The bucket needs a CORS rule allowing `PUT` from the admin UI origin with the `Content-Type` header.
 - A scheduled **cleanup job** releases quota and deletes objects for `PENDING` uploads past `uploadExpiresAt` (marks them `ABANDONED`), and retries failed object deletions.
-- Verify presigned PUT behavior with a real-R2 smoke test early. Do not plan on presigned POST policies. MinIO needs path-style access.
+- Verify presigned PUT behavior with a real-R2 smoke test early. Do not plan on presigned POST policies. The local stand-in (SeaweedFS, ADR-010) needs path-style access.
 
 ### Screen Pairing Flow
 
@@ -585,7 +585,7 @@ flowchart LR
     K[Keycloak - OIDC] --- A
     B --- K
     B -->|SQL| C[(PostgreSQL)]
-    B -->|presign / verify| D[(Object storage: R2 / MinIO)]
+    B -->|presign / verify| D[(Object storage: R2 / SeaweedFS)]
     A -->|PUT file directly| D
     P[Player - browser on TV] -->|device token, ETag polling| B
     P -->|public immutable URLs| D
@@ -601,11 +601,11 @@ flowchart LR
 | **Identity**        | Keycloak (Docker Compose)                                 | Realm config exported as JSON and imported at startup; container memory limit; managed provider is the fallback |
 | **Database**        | PostgreSQL + Flyway                                       | Migrations only, never manual schema changes                     |
 | **Persistence**     | Spring Data JPA (Hibernate) + JdbcClient                  | JPA for CRUD and `@Version` locking; JdbcClient for set-based SQL (quota counters, item reorder, cleanup job) |
-| **Object storage**  | S3-compatible API via AWS SDK for Java v2                 | Behind a `MediaStorage` interface; R2 in production, MinIO locally and in CI |
+| **Object storage**  | S3-compatible API via AWS SDK for Java v2                 | Behind a `MediaStorage` interface; R2 in production, SeaweedFS locally and in CI (ADR-010; MinIO images are no longer pullable) |
 | **Frontend**        | React + TypeScript                                        | Admin UI and a separate lightweight player app                   |
 | **API contract**    | OpenAPI (hand-written)                                    | Generates TypeScript types; verified against the backend in CI   |
 | **Build**           | Maven                                                     |                                                                  |
-| **Testing**         | JUnit 5, Mockito, spring-security-test, Testcontainers    | PostgreSQL, MinIO, a few tests with Keycloak                     |
+| **Testing**         | JUnit 5, Mockito, spring-security-test, Testcontainers    | PostgreSQL, SeaweedFS, a few tests with Keycloak                 |
 | **Infrastructure**  | Docker Compose, GitHub, GitHub Actions (CI)               | One VPS with Docker Compose (4 GB RAM minimum, 8 GB comfortable); provider is **Open** |
 | **Reverse proxy**   | Caddy                                                     | Automatic HTTPS; routes to API, admin UI, player and Keycloak    |
 | **Messaging**       | REST first                                                | WebSocket later as notification only; RabbitMQ only for a justified async use case |
@@ -741,7 +741,7 @@ The project is a portfolio piece, but it should meet production standards. Items
 
 - Every business rule above has a test (**Decided**).
 - Unit tests (JUnit 5, Mockito) for services and rules.
-- Integration tests with Testcontainers (PostgreSQL, MinIO, a few with Keycloak).
+- Integration tests with Testcontainers (PostgreSQL, SeaweedFS, a few with Keycloak).
 - Security tests with `spring-security-test`: tenant isolation (cross-tenant access returns 404), role enforcement, device-token scope.
 - API contract tests: OpenAPI file verified against the backend in CI (**Decided**).
 - A small number of end-to-end tests: upload, playlist, pairing, player fetch.
@@ -850,7 +850,7 @@ CMS/
 ├── contracts/
 │   └── openapi.yaml              # hand-written API contract
 ├── infra/
-│   ├── docker-compose.yml        # PostgreSQL, MinIO, Keycloak, Mailpit, API, Caddy
+│   ├── docker-compose.yaml       # PostgreSQL, SeaweedFS, Keycloak, Mailpit, API, Caddy
 │   ├── caddy/                    # Caddyfile
 │   └── keycloak/                 # exported realm JSON
 ├── docs/
