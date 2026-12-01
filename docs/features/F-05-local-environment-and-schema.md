@@ -41,8 +41,8 @@
 
 ## Tasks
 
-- [ ] `infra/docker-compose.yaml` with health checks for PostgreSQL, SeaweedFS, Keycloak, and Mailpit (local mail catcher with a web inbox)
-- [ ] Keycloak realm JSON in `infra/keycloak/`: public `admin-ui` client with PKCE, self-registration on (locally and in CI; production overrides it, see F-10), email verification on, SMTP pointing at Mailpit
+- [x] `infra/docker-compose.yaml` with health checks for PostgreSQL, SeaweedFS, Keycloak, and Mailpit (local mail catcher with a web inbox)
+- [x] Keycloak realm JSON in `infra/keycloak/`: public `admin-ui` client with PKCE, self-registration on (locally and in CI; production overrides it, see F-10), email verification on, SMTP pointing at Mailpit
 - [x] SeaweedFS init: bucket and anonymous read (download) access
 - [x] SeaweedFS check (ADR-010): presigned PUT from the F-03 spike page, anonymous GET, path-style URLs
 - [ ] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
