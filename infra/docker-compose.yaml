@@ -37,6 +37,8 @@ services:
       - -bucket=signage-media
       - -s3.config=/etc/seaweedfs/s3.json
       - -master.telemetry=false
+    # Keys must match infra/seaweedfs/s3.json. They are set here too because with s3.json
+    # alone SeaweedFS sometimes started with no access rules at all (startup race, F-05 notes).
     environment:
       AWS_ACCESS_KEY_ID: ${SEAWEEDFS_ACCESS_KEY:?Set SEAWEEDFS_ACCESS_KEY}
       AWS_SECRET_ACCESS_KEY: ${SEAWEEDFS_SECRET_KEY:?Set SEAWEEDFS_SECRET_KEY}
@@ -49,7 +51,9 @@ services:
     healthcheck:
       # Anonymous GET of a missing key returns NoSuchKey only when the gateway is up,
       # the bucket exists and anonymous read is applied (/readyz is up before the bucket).
-      test: ["CMD-SHELL", "curl --silent http://localhost:8333/signage-media/healthcheck-probe | grep -q NoSuchKey"]
+      # Anonymous LIST must return AccessDenied, so a SeaweedFS that started without
+      # access rules (anyone can write) is reported unhealthy.
+      test: ["CMD-SHELL", "curl --silent http://localhost:8333/signage-media/healthcheck-probe | grep -q NoSuchKey && curl --silent http://localhost:8333/signage-media | grep -q AccessDenied"]
       interval: 5s
       timeout: 3s
       retries: 5
