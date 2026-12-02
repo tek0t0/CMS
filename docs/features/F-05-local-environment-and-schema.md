@@ -46,7 +46,7 @@
 - [x] SeaweedFS init: bucket and anonymous read (download) access
 - [x] SeaweedFS check (ADR-010): presigned PUT from the F-03 spike page, anonymous GET, path-style URLs
 - [x] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
-- [ ] `V1__init.sql` from the draft, plus the FREE plan seed
+- [x] `V1__init.sql` from the draft, plus the FREE plan seed
 - [ ] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false`
 - [ ] Commands section for `infra/` in the root `CLAUDE.md`
 
@@ -54,6 +54,7 @@
 
 - Integration test: the context starts against a Testcontainers PostgreSQL, Flyway applies V1, schema validation passes.
 - The FREE plan row exists after migration.
+- BR-2 and BR-8 are only enforced by constraints here (CHECK on `playlist_item`, unique `lower(name)` indexes). Their proving tests belong to the features that write the data: BR-2 in F-17 (API validation and the database constraint), BR-8 in F-12 (media), F-14 (playlists), F-18 (screens) and F-28 (media rename).
 
 ## Learning focus
 

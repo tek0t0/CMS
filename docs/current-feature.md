@@ -28,7 +28,7 @@ Started: 2026-11-26
 - [x] SeaweedFS init: bucket and anonymous read (download) access
 - [x] SeaweedFS check (ADR-010): presigned PUT from the F-03 spike page, anonymous GET, path-style URLs
 - [x] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
-- [ ] `V1__init.sql` from the draft, plus the FREE plan seed
+- [x] `V1__init.sql` from the draft, plus the FREE plan seed
 - [ ] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false`
 - [ ] Commands section for `infra/` in the root `CLAUDE.md`
 
@@ -57,6 +57,11 @@ Started: 2026-11-26
 - Keycloak realm done (2026-12-01): `infra/keycloak/signage-realm.json`, bind-mounted read-only at `/opt/keycloak/data/import`, `start-dev --import-realm`. Realm `signage` with registration and email verification on, SMTP `mailpit:1025` (From `noreply@signage.local`), public client `admin-ui` (Standard flow only, PKCE S256, redirect and post-logout `http://localhost:5173/*`, web origin `http://localhost:5173`; Vite's default port, revisit when the admin UI exists). No app roles in Keycloak (roles live in `membership`). Verified after `down`/`up`: import from JSON, signup → Mailpit → verified, log out and log in again with the new user.
 - Decided (2026-12-02): Keycloak's host port is `8180` (`127.0.0.1:8180:8080`), so the API keeps `8080`. Admin console `http://localhost:8180/admin`, realm pages `http://localhost:8180/realms/signage/...`; the API's issuer URL will use 8180. The realm JSON holds no Keycloak URL, so it is unchanged.
 - Dependencies added (2026-12-02), versions managed by Spring Boot 4.2 (no `<version>` tags): `spring-boot-starter-data-jpa`, `spring-boot-starter-flyway` (Boot 4 needs the starter; `flyway-core` alone is not auto-configured), `flyway-database-postgresql` (Flyway 10+ splits database support), `postgresql` (runtime); test: `spring-boot-testcontainers`, `testcontainers-postgresql`, `testcontainers-junit-jupiter` (Testcontainers 2.x module names).
+- Decided (2026-12-02), V1 schema:
+  - Byte limits use binary units: 1 MB = 1024 × 1024 bytes (FREE: 500 MB storage = 524,288,000 bytes; 10 MB image; 50 MB video). Matches the sizes Windows shows, so a file shown as "10 MB" fits a 10 MB limit. Written in SQL as `500::bigint * 1024 * 1024`.
+  - The FREE plan seed has a fixed literal UUID, the same in every environment (predictable for the override runbook and tests). Code still checks entitlements, never plan IDs or codes.
+  - Two indexes added to the draft, because PostgreSQL does not index FK columns: `playlist_item (media_id)` (BR-4 delete confirmation, FK check on media delete) and `screen (playlist_id)` (`ON DELETE SET NULL` on playlist delete). Other FK columns are covered by unique indexes that start with them.
+  - Heads-up for the entity features: `screen.rotation` is `smallint` (map it to `short`), and watch Hibernate's validation of `String` against `text` columns.
 - Lessons from the realm export (2026-12-01):
   - Configure the realm in the admin console, then use **Partial export with "groups and roles" and "clients" both on**. Without roles, the default role loses `account` → `view-profile`/`manage-account`, and the account console fails after login with "Something went wrong".
   - Check `"realm": "signage"` at the top of the export; after deleting a realm the console switches to `master`, and a master export is skipped on import (`IGNORE_EXISTING`).
