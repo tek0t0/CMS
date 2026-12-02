@@ -58,7 +58,8 @@ jobs:
       - name: Submit dependency snapshot
         uses: advanced-security/maven-dependency-submission-action@v6
         with:
-          directory: api
+          # Absolute path: a relative one is joined twice when the action looks for mvnw (api/api/mvnw).
+          directory: ${{ github.workspace }}/api
           snapshot-sha: ${{ github.event.pull_request.head.sha || github.sha }}
 
       # Fails the PR if it adds a dependency with a known vulnerability (any severity).
