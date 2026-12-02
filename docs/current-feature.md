@@ -21,7 +21,7 @@ Started: 2026-12-02
 
 ### Tasks
 
-- [ ] PR workflow: Maven `verify` with Testcontainers, `spotless:check`, Maven cache
+- [x] PR workflow: Maven `verify` with Testcontainers, `spotless:check`, Maven cache
 - [ ] Dependency scan
 - [ ] Branch protection on main
 - [ ] Badge in README
@@ -30,6 +30,7 @@ Started: 2026-12-02
 
 - Secret scan before deciding on visibility (2026-12-02): the full git history (24 commits) holds no real credentials. Matches are placeholders, local-only example values (`.env.example`, `s3.json`) or code that reads variables; no R2 account ID, public bucket URL or presigned signature. Commits carry the author email.
 - Decided (2026-12-02): the repository becomes **public**, history kept as it is (the existing commits show the author email; accepted). Reasons: branch protection is only free on public repositories (needed for "any failure blocks the merge"), unlimited Actions minutes on standard runners, and the portfolio goal. Future commits should use the GitHub noreply email.
+- PR workflow done (2026-12-02, PR #1): `.github/workflows/ci.yml`, job `api` on `ubuntu-latest`, `actions/checkout@v7`, `actions/setup-java@v6` (Temurin 25, `cache: maven` keyed on `api/pom.xml`), `./mvnw -B verify`; `permissions: contents: read`; concurrency cancels in-progress runs per ref. `api/mvnw` needed the executable bit in git (`git update-index --chmod=+x`; created on Windows as 100644). First run green in under a minute: Testcontainers started `postgres:18.7` in 4.5 s, Flyway applied V1, 3 integration tests, `spotless:check` passed, Maven cache saved. Action versions are major tags; pinning to commit SHAs is a later hardening step (F-31).
 - Decided (2026-12-02): no `ci` Spring profile. GitHub's Ubuntu runners have Docker, so Testcontainers works as it does locally, and the tests need no profile. Revisit only if CI needs settings of its own.
 
 ## Next

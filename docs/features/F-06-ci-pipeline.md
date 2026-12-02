@@ -31,7 +31,7 @@
 
 ## Tasks
 
-- [ ] PR workflow: Maven `verify` with Testcontainers, `spotless:check`, Maven cache
+- [x] PR workflow: Maven `verify` with Testcontainers, `spotless:check`, Maven cache
 - [ ] Dependency scan
 - [ ] Branch protection on main
 - [ ] Badge in README
