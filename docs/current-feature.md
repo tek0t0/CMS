@@ -22,7 +22,7 @@ Started: 2026-12-02
 ### Tasks
 
 - [x] PR workflow: Maven `verify` with Testcontainers, `spotless:check`, Maven cache
-- [ ] Dependency scan
+- [x] Dependency scan
 - [ ] Branch protection on main
 - [ ] Badge in README
 
@@ -31,6 +31,12 @@ Started: 2026-12-02
 - Secret scan before deciding on visibility (2026-12-02): the full git history (24 commits) holds no real credentials. Matches are placeholders, local-only example values (`.env.example`, `s3.json`) or code that reads variables; no R2 account ID, public bucket URL or presigned signature. Commits carry the author email.
 - Decided (2026-12-02): the repository becomes **public**, history kept as it is (the existing commits show the author email; accepted). Reasons: branch protection is only free on public repositories (needed for "any failure blocks the merge"), unlimited Actions minutes on standard runners, and the portfolio goal. Future commits should use the GitHub noreply email.
 - PR workflow done (2026-12-02, PR #1): `.github/workflows/ci.yml`, job `api` on `ubuntu-latest`, `actions/checkout@v7`, `actions/setup-java@v6` (Temurin 25, `cache: maven` keyed on `api/pom.xml`), `./mvnw -B verify`; `permissions: contents: read`; concurrency cancels in-progress runs per ref. `api/mvnw` needed the executable bit in git (`git update-index --chmod=+x`; created on Windows as 100644). First run green in under a minute: Testcontainers started `postgres:18.7` in 4.5 s, Flyway applied V1, 3 integration tests, `spotless:check` passed, Maven cache saved. Action versions are major tags; pinning to commit SHAs is a later hardening step (F-31).
+- Dependency scan done (2026-12-02), option A (GitHub built-in, free on public repositories):
+  - Repository settings on: Dependabot alerts, Dependabot security updates, secret scanning with push protection.
+  - Job `dependencies` in `ci.yml` (PRs and pushes to `main`, `contents: write` for this job only): `advanced-security/maven-dependency-submission-action@v6` resolves the full Maven tree and submits it (GitHub only parses `pom.xml` statically: no parent-managed versions, no transitive dependencies); on PRs, `actions/dependency-review-action@v5` fails the run if the PR adds a dependency with a known vulnerability (any severity; `retry-on-snapshot-warnings` waits for the snapshot).
+  - Trap: the submission action's `directory` must be absolute (`${{ github.workspace }}/api`); a relative `api` made it look for `api/api/mvnw`.
+  - First green run: 139 resolved packages reviewed (Hibernate, Jackson 3, Testcontainers…), no vulnerable packages. Because `main` has no snapshot yet, the review treated the whole tree as additions and spent about 2 minutes retrying "snapshots do not match"; this goes away once the merge to `main` submits the first `main` snapshot.
+  - Harmless warnings in the submission log: HTTP 401 for metadata from extra repositories declared in Flyway's POMs (GitHub Packages, Redgate feed); resolution still succeeds from Maven Central.
 - Decided (2026-12-02): no `ci` Spring profile. GitHub's Ubuntu runners have Docker, so Testcontainers works as it does locally, and the tests need no profile. Revisit only if CI needs settings of its own.
 
 ## Next
