@@ -30,7 +30,7 @@ Started: 2026-11-26
 - [x] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
 - [x] `V1__init.sql` from the draft, plus the FREE plan seed
 - [x] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false`
-- [ ] Commands section for `infra/` in the root `CLAUDE.md`
+- [x] Commands section for `infra/` in the root `CLAUDE.md`
 
 ### Decisions and notes
 

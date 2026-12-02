@@ -48,7 +48,7 @@
 - [x] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
 - [x] `V1__init.sql` from the draft, plus the FREE plan seed
 - [x] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false` (`ci` deferred to F-06: tests use Testcontainers without a profile, so it has no content yet)
-- [ ] Commands section for `infra/` in the root `CLAUDE.md`
+- [x] Commands section for `infra/` in the root `CLAUDE.md`
 
 ## Tests
 
