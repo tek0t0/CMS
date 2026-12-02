@@ -1,5 +1,7 @@
 # Digital Signage CMS
 
+[![CI](https://github.com/tek0t0/CMS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tek0t0/CMS/actions/workflows/ci.yml)
+
 Working title. A cloud-hosted, multi-tenant platform for managing what plays on many screens from one place: upload media, build playlists with start and end dates, and assign them to screens running a lightweight browser player.
 
 Status: early development. See [docs/project-overview.md](docs/project-overview.md) for the full design and [docs/adr/](docs/adr/README.md) for the architecture decisions.
@@ -12,7 +14,7 @@ Status: early development. See [docs/project-overview.md](docs/project-overview.
 | `admin-ui/`  | React + TypeScript admin app (planned)           |
 | `player-ui/` | Lightweight React + TypeScript player (planned)  |
 | `contracts/` | Hand-written OpenAPI contract (planned)          |
-| `infra/`     | Docker Compose for local services (planned)      |
+| `infra/`     | Docker Compose for local services (PostgreSQL, SeaweedFS, Keycloak, Mailpit) |
 | `docs/`      | Project overview, specifications, ADRs           |
 
 ## Running the backend

@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Least privilege: jobs can only read the repository.
+permissions:
+  contents: read
+
+# A new push to the same branch or PR cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (verify)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: api/pom.xml
+
+      # verify = unit tests (Surefire) + Testcontainers integration tests (Failsafe) + spotless:check.
+      # The Ubuntu runner has Docker, so Testcontainers works without extra setup.
+      - name: Build and test
+        run: ./mvnw -B verify
+
+  dependencies:
+    name: Dependencies (submit + review)
+    runs-on: ubuntu-latest
+    # Writing the dependency snapshot needs contents: write; this job only.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: api/pom.xml
+
+      # GitHub reads pom.xml only statically (no parent-managed versions, no transitive dependencies).
+      # This resolves the full tree with Maven and submits it, so Dependabot alerts and the review see it all.
+      - name: Submit dependency snapshot
+        uses: advanced-security/maven-dependency-submission-action@v6
+        with:
+          # Absolute path: a relative one is joined twice when the action looks for mvnw (api/api/mvnw).
+          directory: ${{ github.workspace }}/api
+          snapshot-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      # Fails the PR if it adds a dependency with a known vulnerability (any severity).
+      # Only changes are judged; existing alerts on main are handled by Dependabot.
+      - name: Review dependency changes
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v5
+        with:
+          retry-on-snapshot-warnings: true

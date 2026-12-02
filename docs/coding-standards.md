@@ -116,4 +116,4 @@ Rules that apply to all code in this repository. App-specific commands live in e
 - It is deployed to the demo environment, and its acceptance criteria are checked there.
 - README, ADRs and `CLAUDE.md` are updated where the change affects them. The feature file is closed (tasks ticked, Status Done, Outcome written), and `docs/current-feature.md` is reset (see `docs/ai-interaction.md`).
 
-Until CI and the demo environment exist (F-06, F-10), the CI and deployment points are checked locally instead.
+CI runs on every pull request since F-06; until the demo environment exists (F-10), the deployment point is checked locally instead.
