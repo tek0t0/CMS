@@ -4,11 +4,37 @@ The one feature in progress. Its full spec lives in `docs/features/`; the workfl
 
 ## Now
 
-_No feature in progress. Pick the next one from docs/features/README.md._
+**F-06 CI pipeline** · [spec](features/F-06-ci-pipeline.md)
+
+Mode: learning
+Branch: `feature/f-06-ci-pipeline`
+Started: 2026-12-02
+
+### Goal
+
+*As the developer, I want every pull request checked automatically, so that main is always deployable.*
+
+### Acceptance criteria
+
+- Given a pull request, when it is pushed, then Maven `verify` (unit and Testcontainers integration tests), `spotless:check` and the dependency scan run, and any failure blocks the merge.
+- Given main is green, then the README shows a passing badge.
+
+### Tasks
+
+- [ ] PR workflow: Maven `verify` with Testcontainers, `spotless:check`, Maven cache
+- [ ] Dependency scan
+- [ ] Branch protection on main
+- [ ] Badge in README
+
+### Decisions and notes
+
+- Secret scan before deciding on visibility (2026-12-02): the full git history (24 commits) holds no real credentials. Matches are placeholders, local-only example values (`.env.example`, `s3.json`) or code that reads variables; no R2 account ID, public bucket URL or presigned signature. Commits carry the author email.
+- Decided (2026-12-02): the repository becomes **public**, history kept as it is (the existing commits show the author email; accepted). Reasons: branch protection is only free on public repositories (needed for "any failure blocks the merge"), unlimited Actions minutes on standard runners, and the portfolio goal. Future commits should use the GitHub noreply email.
+- Decided (2026-12-02): no `ci` Spring profile. GitHub's Ubuntu runners have Docker, so Testcontainers works as it does locally, and the tests need no profile. Revisit only if CI needs settings of its own.
 
 ## Next
 
-F-06 CI pipeline. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
+F-07 API foundation. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
 
 Carried over from F-01, before the customer pilot: autostart after a power cut on the TV (try Fully Kiosk Browser first), plus autoplay, storage quota, user agent and screensaver checks. See the F-01 Outcome.
 
