@@ -47,7 +47,7 @@
 - [x] SeaweedFS check (ADR-010): presigned PUT from the F-03 spike page, anonymous GET, path-style URLs
 - [x] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
 - [x] `V1__init.sql` from the draft, plus the FREE plan seed
-- [ ] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false`
+- [x] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false` (`ci` deferred to F-06: tests use Testcontainers without a profile, so it has no content yet)
 - [ ] Commands section for `infra/` in the root `CLAUDE.md`
 
 ## Tests

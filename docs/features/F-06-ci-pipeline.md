@@ -47,3 +47,4 @@ GitHub Actions, Testcontainers in CI, dependency scanning.
 ## Open points
 
 - Decide before starting: the repository is private. Private repositories on GitHub Free have a limited number of Actions minutes a month, and branch protection on a private repository needs a paid plan. Making the repository public solves both.
+- From F-05: the `ci` Spring profile was deferred to here. Tests get their database from Testcontainers without a profile; create `application-ci.properties` only if CI needs settings of its own.

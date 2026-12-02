@@ -29,7 +29,7 @@ Started: 2026-11-26
 - [x] SeaweedFS check (ADR-010): presigned PUT from the F-03 spike page, anonymous GET, path-style URLs
 - [x] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
 - [x] `V1__init.sql` from the draft, plus the FREE plan seed
-- [ ] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false`
+- [x] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false`
 - [ ] Commands section for `infra/` in the root `CLAUDE.md`
 
 ### Decisions and notes
@@ -62,6 +62,12 @@ Started: 2026-11-26
   - The FREE plan seed has a fixed literal UUID, the same in every environment (predictable for the override runbook and tests). Code still checks entitlements, never plan IDs or codes.
   - Two indexes added to the draft, because PostgreSQL does not index FK columns: `playlist_item (media_id)` (BR-4 delete confirmation, FK check on media delete) and `screen (playlist_id)` (`ON DELETE SET NULL` on playlist delete). Other FK columns are covered by unique indexes that start with them.
   - Heads-up for the entity features: `screen.rotation` is `smallint` (map it to `short`), and watch Hibernate's validation of `String` against `text` columns.
+- Decided (2026-12-02), profiles:
+  - `application.properties` stays profile-free: no datasource, no `spring.profiles.active`.
+  - `local`: `application-local.properties` imports `infra/.env` (`spring.config.import=optional:file:../infra/.env[.properties]`) and builds the datasource from `POSTGRES_DB`/`POSTGRES_USER`/`POSTGRES_PASSWORD`. One source of truth, no credentials in a committed file. The working directory must be `api/` (true for `mvnw` from `api/`; check the IntelliJ run configuration).
+  - `local` is activated for `spring-boot:run` through the Spring Boot Maven plugin (`<profiles>`), not in `application.properties`; IntelliJ: "Active profiles" field.
+  - `prod`: `application-prod.properties` holds only placeholders (`DATABASE_URL` as the full JDBC URL, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, set on the server in F-10), nothing environment-specific around them. Tested 2026-12-02: Spring Boot does **not** fail on an unresolved `${...}` in these properties; it keeps the literal text. With the whole URL as the placeholder, a missing `DATABASE_URL` still fails at startup before any connection attempt, with `'url' must start with "jdbc"`; a missing username or password shows up as a login failure for the literal `${DATABASE_USERNAME}`. F-10's runbook should name these three variables. Note: `spring-boot:run` ends with `BUILD SUCCESS` even when the app fails to start; read the app's error, not Maven's result.
+  - `ci`: deferred to F-06. Tests get their database from Testcontainers via `@ServiceConnection` without a profile, so there is nothing to put in it yet.
 - Lessons from the realm export (2026-12-01):
   - Configure the realm in the admin console, then use **Partial export with "groups and roles" and "clients" both on**. Without roles, the default role loses `account` → `view-profile`/`manage-account`, and the account console fails after login with "Something went wrong".
   - Check `"realm": "signage"` at the top of the export; after deleting a realm the console switches to `master`, and a master export is skipped on import (`IGNORE_EXISTING`).
