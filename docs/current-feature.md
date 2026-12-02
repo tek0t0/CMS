@@ -4,11 +4,53 @@ The one feature in progress. Its full spec lives in `docs/features/`; the workfl
 
 ## Now
 
-_No feature in progress. Pick the next one from docs/features/README.md._
+**F-07 API foundation** · [spec](features/F-07-api-foundation.md)
+
+Mode: learning
+Branch: `feature/f-07-api-foundation`
+Started: 2026-12-02
+
+### Goal
+
+*As a client developer, I want one contract and one error format, so that the admin UI and player handle every failure the same way.*
+
+### Acceptance criteria
+
+- Given invalid input, when any endpoint is called, then it returns 400 Problem Details with code `VALIDATION_FAILED` and field-level errors.
+- Given a resource that does not exist or belongs to another organization, then the 404 response is identical in both cases.
+- Given a list request above the maximum page size, then the size is capped at 100 and results use a stable default sort.
+- Given a response from the backend, when integration tests run, then it is validated against `openapi.yaml`.
+
+### Tasks
+
+- [x] `contracts/openapi.yaml` skeleton: `/v1`, admin JWT and device-token security schemes, Problem schema, error code enum, pagination parameters
+- [ ] OpenAPI lint job in CI
+- [ ] Contract validation of requests and responses in integration tests
+- [ ] `@RestControllerAdvice` that returns Problem Details
+- [ ] Request ID filter, JSON logs, masking of activation codes and tokens
+- [ ] `Clock` bean, pagination helper
+- [ ] Spring Modulith dependency and an `ApplicationModules.verify()` test
+
+### Decisions and notes
+
+- Task order (2026-12-02), contract first (ADR-006): 1 `openapi.yaml` skeleton, 2 lint job, 3 Problem Details advice and error codes, 4 contract validation in tests, 5 `Clock` and pagination, 6 request ID, JSON logs, masking, 7 Spring Modulith.
+- Decided (2026-12-02):
+  1. **OpenAPI 3.0.3**, not 3.1: the contract validator fully supports 3.0, its 3.1 support is less proven, and the API needs no 3.1 feature. Moving to 3.1 later is a small change.
+  2. **Lint with Redocly CLI** (`npx @redocly/cli lint`, 2.86.0 at the time), "recommended" ruleset, no `package.json` needed. Can also render the contract as HTML for reviewers later.
+  3. **Contract validation with `com.atlassian.oai:openapi-request-validator-mockmvc` 3.0.0** (May 2026): validates MockMvc requests and responses against the contract (`openApi().isValid(spec)`). The library was renamed in 3.0.0; the old `swagger-request-validator-mockmvc` is only a relocation. Spring 7 compatibility not confirmed from the POM; fallback: validate response bodies against the Problem schema with a JSON Schema validator.
+  4. **Proof without business endpoints:** a test-only controller in `src/test/java` (validated body → 400, not found → 404, paginated list → cap and sort) and a test contract `src/test/resources/openapi-probe.yaml` whose probe paths `$ref` the real `Problem` schema in `contracts/openapi.yaml`. Real paths are validated against the main contract from F-08 (`GET /v1/admin/me`) on.
+- Contract skeleton done (2026-12-02), `contracts/openapi.yaml`:
+  - `paths: {}`; `/v1` goes into each path (`/v1/admin/...`, `/v1/player/...`), not into the server URL. Server is relative (`/`); Redocly warns about `localhost` server URLs (`no-server-example.com`).
+  - Security schemes `adminJwt` (bearer JWT) and `deviceToken` (bearer, opaque); no global `security`, each operation declares its own.
+  - `ErrorCode` enum: the overview's initial codes plus `NOT_FOUND` (every Problem carries a code, including 404) and `INTERNAL_ERROR` (catch-all 500, no internal details). The enum is strict in 3.0, so a new code must be in the contract before the backend returns it; clients handle unknown codes gracefully.
+  - `Problem` (required `title`, `status`, `code`; optional `type`, `detail`, `instance`, `errors`), `FieldError` (`field`, `message`; never the rejected value).
+  - `PageMetadata` (`size`, `number`, `totalElements`, `totalPages`): list responses are `{ content, page }`, Spring Data's `VIA_DTO` format, so no mapping code. `PageSize` has **no `maximum`**: sizes above 100 are capped, not rejected (a `maximum` would make the cap test invalid by contract).
+  - Reusable responses `ValidationFailed` (400), `NotFound` (404), `InternalError` (500), all `application/problem+json`.
+  - Lint: `docker run --rm -v <repo>/contracts:/spec redocly/cli:2.86.0 lint /spec/openapi.yaml` (no Node.js on this machine). 0 errors; 8 expected `no-unused-components` warnings until F-08 adds paths.
 
 ## Next
 
-F-07 API foundation. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
+F-08 Authentication, tenancy and organization provisioning. Features run in ID order (F-01 to F-34); see `docs/features/README.md`.
 
 Carried over from F-01, before the customer pilot: autostart after a power cut on the TV (try Fully Kiosk Browser first), plus autoplay, storage quota, user agent and screensaver checks. See the F-01 Outcome.
 

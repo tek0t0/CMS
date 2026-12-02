@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Not started |
+| **Status** | In progress |
 | **Milestone** | M0 Walking skeleton |
 | **Type** | Feature |
 | **Priority** | Must |
@@ -40,7 +40,7 @@
 
 ## Tasks
 
-- [ ] `contracts/openapi.yaml` skeleton: `/v1`, admin JWT and device-token security schemes, Problem schema, error code enum, pagination parameters
+- [x] `contracts/openapi.yaml` skeleton: `/v1`, admin JWT and device-token security schemes, Problem schema, error code enum, pagination parameters
 - [ ] OpenAPI lint job in CI
 - [ ] Contract validation of requests and responses in integration tests
 - [ ] `@RestControllerAdvice` that returns Problem Details
@@ -62,5 +62,5 @@ Contract-first API design, Problem Details in Spring, Spring Modulith, structure
 
 ## Open points
 
-- Choose a library for contract validation in tests (new dependency; say why).
-- There are no business endpoints yet; a small test-only endpoint may be needed to prove the error handling.
+- ~~Choose a library for contract validation in tests.~~ Resolved: `com.atlassian.oai:openapi-request-validator-mockmvc` (see `docs/current-feature.md`, decisions 1-4).
+- ~~No business endpoints yet.~~ Resolved: test-only probe controller plus a probe contract that references the real `Problem` schema.

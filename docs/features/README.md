@@ -18,7 +18,7 @@ Each file is the only place its details live: requirements, business rules, deci
 | [F-04](F-04-adr-baseline.md) | ADR baseline | Docs | M0 | 2 h | none | Done |
 | [F-05](F-05-local-environment-and-schema.md) | Local environment and schema baseline | Feature | M0 | 4 h | F-02 | Done |
 | [F-06](F-06-ci-pipeline.md) | CI pipeline | Feature | M0 | 4 h | F-02, F-05 | Done |
-| [F-07](F-07-api-foundation.md) | API foundation | Feature | M0 | 6 h | F-05, F-06 | Not started |
+| [F-07](F-07-api-foundation.md) | API foundation | Feature | M0 | 6 h | F-05, F-06 | In progress |
 | [F-08](F-08-auth-tenancy-provisioning.md) | Authentication, tenancy and organization provisioning | Feature | M0 | 7 h | F-05, F-07 | Not started |
 | [F-09](F-09-admin-ui-shell.md) | Admin UI shell | Feature | M0 | 6 h | F-08 | Not started |
 | [F-10](F-10-demo-deployment.md) | Demo deployment | Feature | M0 | 7 h | F-06, F-09 | Not started |
