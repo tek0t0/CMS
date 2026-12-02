@@ -16,6 +16,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  contract:
+    name: Contract (lint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The runner has Node.js, so npx needs no setup. Version pinned for reproducible results.
+      # Errors fail the job; warnings (e.g. unused components) are reported but do not.
+      - name: Lint OpenAPI contract
+        run: npx --yes @redocly/cli@2.86.0 lint contracts/openapi.yaml --format=github-actions
+
   api:
     name: API (verify)
     runs-on: ubuntu-latest
