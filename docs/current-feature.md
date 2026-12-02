@@ -23,8 +23,8 @@ Started: 2026-12-02
 
 - [x] PR workflow: Maven `verify` with Testcontainers, `spotless:check`, Maven cache
 - [x] Dependency scan
-- [ ] Branch protection on main
-- [ ] Badge in README
+- [x] Branch protection on main
+- [x] Badge in README
 
 ### Decisions and notes
 
@@ -37,6 +37,8 @@ Started: 2026-12-02
   - Trap: the submission action's `directory` must be absolute (`${{ github.workspace }}/api`); a relative `api` made it look for `api/api/mvnw`.
   - First green run: 139 resolved packages reviewed (Hibernate, Jackson 3, Testcontainers…), no vulnerable packages. Because `main` has no snapshot yet, the review treated the whole tree as additions and spent about 2 minutes retrying "snapshots do not match"; this goes away once the merge to `main` submits the first `main` snapshot.
   - Harmless warnings in the submission log: HTTP 401 for metadata from extra repositories declared in Flyway's POMs (GitHub Packages, Redgate feed); resolution still succeeds from Maven Central.
+- Branch protection done (2026-12-02): repository ruleset "main protection" (id 28570625) on the default branch, active, **no bypass actors**: require a pull request (0 approvals, solo developer; merge method "merge" only), required status checks `API (verify)` and `Dependencies (submit + review)` (GitHub Actions app), block force pushes and deletion. Consequence: no direct pushes to `main`; merges happen on GitHub with `gh pr merge --merge` (workflow step 10 in `docs/ai-interaction.md` updated).
+  - Test from the spec (PR #2, throwaway branch from the F-06 branch with a deliberately failing unit test): `API (verify)` failed (`expected: 3 but was: 2`), the PR showed `mergeStateStatus: BLOCKED`, and `gh pr merge` was refused with "the base branch policy prohibits the merge". PR closed without merging, branch deleted.
 - Decided (2026-12-02): no `ci` Spring profile. GitHub's Ubuntu runners have Docker, so Testcontainers works as it does locally, and the tests need no profile. Revisit only if CI needs settings of its own.
 
 ## Next

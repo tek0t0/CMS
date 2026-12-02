@@ -33,8 +33,8 @@
 
 - [x] PR workflow: Maven `verify` with Testcontainers, `spotless:check`, Maven cache
 - [x] Dependency scan
-- [ ] Branch protection on main
-- [ ] Badge in README
+- [x] Branch protection on main
+- [x] Badge in README
 
 ## Tests
 
