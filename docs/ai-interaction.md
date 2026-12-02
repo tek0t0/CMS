@@ -42,8 +42,8 @@ Every feature follows these steps:
 7. **Test** - Each feature ships with its tests (every business rule has at least one). Build and tests must pass: `.\mvnw.cmd test` in `api/` (see `api/CLAUDE.md`), `npm run build` for the UIs once they exist. UI work also gets a check in the browser.
 8. **Iterate** - Adjust until it works and the review is clean.
 9. **Commit** - Only after build and tests pass, and only when asked.
-10. **Merge** - Ask before merging to `main`.
-11. **Delete branch** - Ask before deleting the branch after the merge.
+10. **Merge** - Ask before merging to `main`. `main` is protected (ruleset "main protection", since F-06): direct pushes are rejected, so push the branch, open a pull request, and merge it on GitHub with a merge commit (`gh pr merge --merge`) once the required checks `API (verify)` and `Dependencies (submit + review)` are green. Then update the local `main` with `git pull`.
+11. **Delete branch** - Ask before deleting the branch after the merge (remote and local).
 12. **Close** - Check the Definition of Done in `coding-standards.md`, then:
     - In the feature file: tick the tasks, set Status to Done, and add an **Outcome** section (what was built, decisions made during the work).
     - In `docs/features/README.md`: set the status to Done.
