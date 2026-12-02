@@ -24,7 +24,7 @@ Started: 2026-12-02
 ### Tasks
 
 - [x] `contracts/openapi.yaml` skeleton: `/v1`, admin JWT and device-token security schemes, Problem schema, error code enum, pagination parameters
-- [ ] OpenAPI lint job in CI
+- [x] OpenAPI lint job in CI
 - [ ] Contract validation of requests and responses in integration tests
 - [ ] `@RestControllerAdvice` that returns Problem Details
 - [ ] Request ID filter, JSON logs, masking of activation codes and tokens
@@ -47,6 +47,9 @@ Started: 2026-12-02
   - `PageMetadata` (`size`, `number`, `totalElements`, `totalPages`): list responses are `{ content, page }`, Spring Data's `VIA_DTO` format, so no mapping code. `PageSize` has **no `maximum`**: sizes above 100 are capped, not rejected (a `maximum` would make the cap test invalid by contract).
   - Reusable responses `ValidationFailed` (400), `NotFound` (404), `InternalError` (500), all `application/problem+json`.
   - Lint: `docker run --rm -v <repo>/contracts:/spec redocly/cli:2.86.0 lint /spec/openapi.yaml` (no Node.js on this machine). 0 errors; 8 expected `no-unused-components` warnings until F-08 adds paths.
+- Lint job done (2026-12-02, PR #3): job `Contract (lint)` in `ci.yml` runs `npx --yes @redocly/cli@2.86.0 lint contracts/openapi.yaml --format=github-actions` (Node.js is preinstalled on the runner; errors fail, warnings are annotations only). Added as the third required check in the ruleset "main protection" (the rules API replaces the whole rule list, so all four rules are sent again).
+- Push blocked (2026-12-02): GitHub email privacy now rejects pushes from the real address (GH007). This repository's `user.email` is set to the noreply address `56514814+tek0t0@users.noreply.github.com`; the two unpushed commits were re-authored before the push. Set it with `--global` to cover other repositories.
+- No AI attribution anywhere (2026-12-02): the rule in `docs/ai-interaction.md` now covers pull requests and comments too; the line was removed from PR #1's description.
 
 ## Next
 
