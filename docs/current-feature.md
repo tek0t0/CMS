@@ -4,42 +4,7 @@ The one feature in progress. Its full spec lives in `docs/features/`; the workfl
 
 ## Now
 
-**F-06 CI pipeline** · [spec](features/F-06-ci-pipeline.md)
-
-Mode: learning
-Branch: `feature/f-06-ci-pipeline`
-Started: 2026-12-02
-
-### Goal
-
-*As the developer, I want every pull request checked automatically, so that main is always deployable.*
-
-### Acceptance criteria
-
-- Given a pull request, when it is pushed, then Maven `verify` (unit and Testcontainers integration tests), `spotless:check` and the dependency scan run, and any failure blocks the merge.
-- Given main is green, then the README shows a passing badge.
-
-### Tasks
-
-- [x] PR workflow: Maven `verify` with Testcontainers, `spotless:check`, Maven cache
-- [x] Dependency scan
-- [x] Branch protection on main
-- [x] Badge in README
-
-### Decisions and notes
-
-- Secret scan before deciding on visibility (2026-12-02): the full git history (24 commits) holds no real credentials. Matches are placeholders, local-only example values (`.env.example`, `s3.json`) or code that reads variables; no R2 account ID, public bucket URL or presigned signature. Commits carry the author email.
-- Decided (2026-12-02): the repository becomes **public**, history kept as it is (the existing commits show the author email; accepted). Reasons: branch protection is only free on public repositories (needed for "any failure blocks the merge"), unlimited Actions minutes on standard runners, and the portfolio goal. Future commits should use the GitHub noreply email.
-- PR workflow done (2026-12-02, PR #1): `.github/workflows/ci.yml`, job `api` on `ubuntu-latest`, `actions/checkout@v7`, `actions/setup-java@v6` (Temurin 25, `cache: maven` keyed on `api/pom.xml`), `./mvnw -B verify`; `permissions: contents: read`; concurrency cancels in-progress runs per ref. `api/mvnw` needed the executable bit in git (`git update-index --chmod=+x`; created on Windows as 100644). First run green in under a minute: Testcontainers started `postgres:18.7` in 4.5 s, Flyway applied V1, 3 integration tests, `spotless:check` passed, Maven cache saved. Action versions are major tags; pinning to commit SHAs is a later hardening step (F-31).
-- Dependency scan done (2026-12-02), option A (GitHub built-in, free on public repositories):
-  - Repository settings on: Dependabot alerts, Dependabot security updates, secret scanning with push protection.
-  - Job `dependencies` in `ci.yml` (PRs and pushes to `main`, `contents: write` for this job only): `advanced-security/maven-dependency-submission-action@v6` resolves the full Maven tree and submits it (GitHub only parses `pom.xml` statically: no parent-managed versions, no transitive dependencies); on PRs, `actions/dependency-review-action@v5` fails the run if the PR adds a dependency with a known vulnerability (any severity; `retry-on-snapshot-warnings` waits for the snapshot).
-  - Trap: the submission action's `directory` must be absolute (`${{ github.workspace }}/api`); a relative `api` made it look for `api/api/mvnw`.
-  - First green run: 139 resolved packages reviewed (Hibernate, Jackson 3, Testcontainers…), no vulnerable packages. Because `main` has no snapshot yet, the review treated the whole tree as additions and spent about 2 minutes retrying "snapshots do not match"; this goes away once the merge to `main` submits the first `main` snapshot.
-  - Harmless warnings in the submission log: HTTP 401 for metadata from extra repositories declared in Flyway's POMs (GitHub Packages, Redgate feed); resolution still succeeds from Maven Central.
-- Branch protection done (2026-12-02): repository ruleset "main protection" (id 28570625) on the default branch, active, **no bypass actors**: require a pull request (0 approvals, solo developer; merge method "merge" only), required status checks `API (verify)` and `Dependencies (submit + review)` (GitHub Actions app), block force pushes and deletion. Consequence: no direct pushes to `main`; merges happen on GitHub with `gh pr merge --merge` (workflow step 10 in `docs/ai-interaction.md` updated).
-  - Test from the spec (PR #2, throwaway branch from the F-06 branch with a deliberately failing unit test): `API (verify)` failed (`expected: 3 but was: 2`), the PR showed `mergeStateStatus: BLOCKED`, and `gh pr merge` was refused with "the base branch policy prohibits the merge". PR closed without merging, branch deleted.
-- Decided (2026-12-02): no `ci` Spring profile. GitHub's Ubuntu runners have Docker, so Testcontainers works as it does locally, and the tests need no profile. Revisit only if CI needs settings of its own.
+_No feature in progress. Pick the next one from docs/features/README.md._
 
 ## Next
 
@@ -55,3 +20,4 @@ Carried over from F-01, before the customer pilot: autostart after a power cut o
 - **F-03 Spike: R2 presigned PUT** (done, 2026-11-25): GO; browser uploads with presigned PUT work on an EU-jurisdiction R2 bucket, including parallel uploads, with 10 quirks recorded for F-12 (jurisdiction in the endpoint, signed headers must be CORS-allowed, verbose R2 errors, MinIO allows all CORS origins). [spec](features/F-03-spike-r2-presigned-put.md)
 - **F-04 ADR baseline** (done, 2026-11-26): `docs/adr/` with a template, ADR-001 to ADR-009 and an index, linked from the README; ADR-007 Decided (React), ADR-005 counter mechanism proposed until F-11, ADR-008 Proposed until F-21. [spec](features/F-04-adr-baseline.md)
 - **F-05 Local environment and schema baseline** (done, 2026-12-02): Docker Compose stack in `infra/` (PostgreSQL, SeaweedFS with an access-rule health check, Keycloak 8180 with the `signage` realm imported from JSON, Mailpit), JPA and Flyway in `api/` with `V1__init.sql` and the FREE plan seed, `local`/`prod` profiles and Testcontainers integration tests. [spec](features/F-05-local-environment-and-schema.md)
+- **F-06 CI pipeline** (done, 2026-12-02): GitHub Actions on every PR into `main` (`./mvnw verify` with Testcontainers and Spotless; Maven dependency submission plus dependency review), Dependabot and secret scanning on, repository public, ruleset "main protection" (PR plus both checks required, proven with a failing-test PR), CI badge in the README. [spec](features/F-06-ci-pipeline.md)
