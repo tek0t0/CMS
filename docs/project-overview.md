@@ -330,7 +330,7 @@ erDiagram
 
 ### PostgreSQL Schema Draft (Flyway `V1__init.sql`)
 
-This is a **Proposed** starting point. The migrations are the source of truth once written.
+This was the starting point. Since F-05, `api/src/main/resources/db/migration/V1__init.sql` is the source of truth; it adds two FK indexes to this draft (`playlist_item (media_id)`, `screen (playlist_id)`), because PostgreSQL does not index foreign-key columns.
 
 ```sql
 -- V1__init.sql (draft)
@@ -458,6 +458,8 @@ Notes on the draft:
 | `TIER_50` |   50    | Open    | Open      | Open      |    no     | Open  |
 | `TIER_100`|   100   | Open    | Open      | Open      |    no     | Open  |
 | `CUSTOM`  | manual  | manual  | manual    | manual    |  manual   | Quote |
+
+Byte limits use binary units: 1 MB = 1024 × 1024 bytes (decided in F-05; matches the sizes Windows shows). Only `FREE` is seeded so far (`V1__init.sql`, fixed UUID); the other tiers are added when their values are decided.
 
 ---
 
