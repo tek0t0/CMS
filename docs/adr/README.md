@@ -13,3 +13,4 @@ Each ADR records one decision: its context, the decision, the alternatives and t
 | [ADR-007](ADR-007-lightweight-player-app.md) | Player as a separate lightweight React app | Decided |
 | [ADR-008](ADR-008-player-etag-and-server-time.md) | Player ETag from playlist content, server time from the HTTP `Date` header | Proposed |
 | [ADR-009](ADR-009-caddy-reverse-proxy.md) | Caddy as the reverse proxy with automatic HTTPS | Decided |
+| [ADR-010](ADR-010-seaweedfs-local-s3.md) | SeaweedFS as the local and CI S3 stand-in (replaces MinIO from ADR-004) | Decided |

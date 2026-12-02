@@ -9,9 +9,9 @@ Run from the `api/` folder. Use the Maven wrapper: on Windows/PowerShell it is `
 Requires a Java 25 JDK on `JAVA_HOME`.
 
 ```powershell
-.\mvnw.cmd spring-boot:run                                    # run the app (http://localhost:8080, health at /actuator/health)
+.\mvnw.cmd spring-boot:run                                    # run the app with profile local (needs the infra/ stack; http://localhost:8080, health at /actuator/health)
 .\mvnw.cmd test                                               # unit tests only (Surefire, every *Tests except *IntegrationTests)
-.\mvnw.cmd verify                                             # unit + integration tests (Failsafe, *IntegrationTests) + Spotless check
+.\mvnw.cmd verify                                             # unit + integration tests (Failsafe, *IntegrationTests) + Spotless check; needs Docker running (Testcontainers)
 .\mvnw.cmd test -Dtest=SomeServiceTests                       # one unit test class (add #methodName for one method)
 .\mvnw.cmd verify "-Dit.test=SignageApplicationIntegrationTests" "-Dtest=NONE" "-Dsurefire.failIfNoSpecifiedTests=false"  # one integration test class (quotes needed in PowerShell for -D args with dots)
 .\mvnw.cmd spotless:apply                                     # format all Java code (Palantir Java Format)

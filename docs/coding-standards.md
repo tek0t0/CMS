@@ -89,7 +89,7 @@ Rules that apply to all code in this repository. App-specific commands live in e
 ## Testing
 
 - Every business rule in `project-overview.md` has at least one automated test.
-- Unit tests: JUnit 5 + Mockito. Integration tests: Testcontainers (PostgreSQL, MinIO).
+- Unit tests: JUnit 5 + Mockito. Integration tests: Testcontainers (PostgreSQL, SeaweedFS as the S3 stand-in, see ADR-010).
 - Assertions with AssertJ. Tests follow Arrange / Act / Assert.
 - Test slices where they fit: `@WebMvcTest` for controllers, `@DataJpaTest` with Testcontainers for repositories.
 - Security tests for tenant isolation (cross-tenant access returns 404) and role enforcement.

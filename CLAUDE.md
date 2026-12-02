@@ -40,7 +40,7 @@ api/          Spring Boot backend (see api/CLAUDE.md)
 admin-ui/     React + TypeScript admin app        (not created yet)
 player-ui/    lightweight React + TypeScript player (not created yet)
 contracts/    hand-written openapi.yaml, source of truth for the API (not created yet)
-infra/        docker-compose (PostgreSQL, MinIO, Keycloak) and Keycloak realm (not created yet)
+infra/        docker-compose (PostgreSQL, SeaweedFS, Keycloak, Mailpit), Keycloak realm, SeaweedFS access rules
 docs/         project overview, specifications, ADRs (docs/adr/)
 spikes/       throwaway test pages and experiments from spike features (e.g. spikes/tv-check/); not deployed apps
 ```
@@ -49,3 +49,30 @@ Rules that span apps:
 
 - The API is contract-first: change `contracts/openapi.yaml` first, then the backend and the frontends, ideally in the same commit.
 - Frontend and backend stay in separate top-level folders; nothing in one app imports code from another.
+
+## Local Environment (`infra/`)
+
+All dependencies run in Docker Compose. Run the commands from `infra/`. First time: copy `.env.example` to `.env` (local-only values; the SeaweedFS keys must match `seaweedfs/s3.json`).
+
+```powershell
+docker compose up -d --wait     # start everything; returns when all four services are healthy
+docker compose ps               # status and health of each service
+docker compose logs -f keycloak # follow one service's log
+docker compose down             # remove containers; PostgreSQL and SeaweedFS data stay, Keycloak starts fresh
+docker compose down -v          # factory reset: also wipes the PostgreSQL and SeaweedFS volumes
+docker compose exec postgres psql -U <POSTGRES_USER> -d cms -c "select version, description from flyway_schema_history;"
+```
+
+| Service    | URL (host)                                  | Notes |
+| ---------- | ------------------------------------------- | ----- |
+| API        | `http://localhost:8080`                     | not in Compose; `.\mvnw.cmd spring-boot:run` in `api/` (profile `local`, reads `infra/.env`) |
+| PostgreSQL | `localhost:5432`, database `cms`            | data in volume `cms_postgres_data` |
+| Keycloak   | `http://localhost:8180`                     | admin console `/admin` (bootstrap admin from `.env`); realm pages `/realms/signage/...` |
+| Mailpit    | `http://localhost:8025` (SMTP on 1025)      | catches all mail, e.g. Keycloak's verification emails |
+| SeaweedFS  | `http://localhost:8333` (S3 API)            | bucket `signage-media`, anonymous read only; filer UI on 8888 bypasses S3 access rules |
+
+All ports are bound to `127.0.0.1`. Inside the Compose network, services reach each other by service name (Keycloak sends mail to `mailpit:1025`), never `localhost`.
+
+- Keycloak runs `start-dev` with its built-in database and no volume: every `down`/`up` re-imports `keycloak/signage-realm.json`, and registered users are gone. Realm users log in on the realm pages; the bootstrap admin (`master` realm) only at `/admin`.
+- To change the realm: configure it in the admin console, then Realm settings → Action → Partial export with **groups and roles** and **clients** on, check `"realm": "signage"`, save over `keycloak/signage-realm.json`, then `down`/`up` to prove the import.
+- Applied Flyway migrations are immutable. If a migration changed after it ran locally, reset the database with `docker compose down -v`.

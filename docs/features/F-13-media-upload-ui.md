@@ -40,7 +40,7 @@
 
 ## Tests
 
-Component tests for the queue (concurrency limit, retry of one file); browser check against MinIO locally and R2 on the demo.
+Component tests for the queue (concurrency limit, retry of one file); browser check against SeaweedFS locally and R2 on the demo.
 
 ## Learning focus
 

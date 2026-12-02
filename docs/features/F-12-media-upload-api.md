@@ -30,7 +30,7 @@
 ## Decisions that apply
 
 - Upload flow and rules: overview, Key Flows (Upload Flow).
-- ADR-004: `MediaStorage` interface, S3 implementation; MinIO locally and in CI (path-style access).
+- ADR-004: `MediaStorage` interface, S3 implementation; SeaweedFS locally and in CI (path-style access; ADR-010 replaced MinIO).
 - ADR-005: quota reserved with the conditional `UPDATE` from F-11.
 - Storage key `org/{orgId}/media/{uuid}`; content is immutable per key.
 - Use the R2 findings in F-03 (Results).
@@ -55,7 +55,7 @@
 
 ## Tests
 
-MinIO integration tests: happy path, wrong magic bytes, size mismatch, double finalize, parallel quota, cross-tenant finalize returns 404, expired upload.
+SeaweedFS integration tests: happy path, wrong magic bytes, size mismatch, double finalize, parallel quota, cross-tenant finalize returns 404, expired upload.
 
 ## Learning focus
 
