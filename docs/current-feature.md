@@ -27,7 +27,7 @@ Started: 2026-11-26
 - [x] Keycloak realm JSON in `infra/keycloak/`: public `admin-ui` client with PKCE, self-registration on (locally and in CI; production overrides it, see F-10), email verification on, SMTP pointing at Mailpit
 - [x] SeaweedFS init: bucket and anonymous read (download) access
 - [x] SeaweedFS check (ADR-010): presigned PUT from the F-03 spike page, anonymous GET, path-style URLs
-- [ ] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
+- [x] Add Spring Data JPA, Flyway and the PostgreSQL driver to `api/`
 - [ ] `V1__init.sql` from the draft, plus the FREE plan seed
 - [ ] Profiles `local`, `ci`, `prod`; `ddl-auto=validate`; `open-in-view=false`
 - [ ] Commands section for `infra/` in the root `CLAUDE.md`
@@ -55,6 +55,8 @@ Started: 2026-11-26
 - Decided (2026-12-01): locally and in CI, Keycloak runs `start-dev` with its built-in dev database and no volume. Every `down`/`up` gives a fresh Keycloak re-imported from the realm JSON, so the JSON stays the source of truth and runs are reproducible. Accepted cost: test accounts disappear on `down`, and old `membership` rows then point to users that no longer exist (sign up again). Production uses PostgreSQL for Keycloak (F-10).
 - Keycloak env vars use the Keycloak 26 names directly (`KC_BOOTSTRAP_ADMIN_USERNAME`/`_PASSWORD` in `.env`); health is checked on management port 9000 (`/health/ready`, `KC_HEALTH_ENABLED=true`) with a bash `/dev/tcp` probe, since the image has no `curl`.
 - Keycloak realm done (2026-12-01): `infra/keycloak/signage-realm.json`, bind-mounted read-only at `/opt/keycloak/data/import`, `start-dev --import-realm`. Realm `signage` with registration and email verification on, SMTP `mailpit:1025` (From `noreply@signage.local`), public client `admin-ui` (Standard flow only, PKCE S256, redirect and post-logout `http://localhost:5173/*`, web origin `http://localhost:5173`; Vite's default port, revisit when the admin UI exists). No app roles in Keycloak (roles live in `membership`). Verified after `down`/`up`: import from JSON, signup → Mailpit → verified, log out and log in again with the new user.
+- Decided (2026-12-02): Keycloak's host port is `8180` (`127.0.0.1:8180:8080`), so the API keeps `8080`. Admin console `http://localhost:8180/admin`, realm pages `http://localhost:8180/realms/signage/...`; the API's issuer URL will use 8180. The realm JSON holds no Keycloak URL, so it is unchanged.
+- Dependencies added (2026-12-02), versions managed by Spring Boot 4.2 (no `<version>` tags): `spring-boot-starter-data-jpa`, `spring-boot-starter-flyway` (Boot 4 needs the starter; `flyway-core` alone is not auto-configured), `flyway-database-postgresql` (Flyway 10+ splits database support), `postgresql` (runtime); test: `spring-boot-testcontainers`, `testcontainers-postgresql`, `testcontainers-junit-jupiter` (Testcontainers 2.x module names).
 - Lessons from the realm export (2026-12-01):
   - Configure the realm in the admin console, then use **Partial export with "groups and roles" and "clients" both on**. Without roles, the default role loses `account` → `view-profile`/`manage-account`, and the account console fails after login with "Something went wrong".
   - Check `"realm": "signage"` at the top of the export; after deleting a realm the console switches to `master`, and a master export is skipped on import (`IGNORE_EXISTING`).
