@@ -26,7 +26,7 @@ Started: 2026-12-02
 - [x] `contracts/openapi.yaml` skeleton: `/v1`, admin JWT and device-token security schemes, Problem schema, error code enum, pagination parameters
 - [x] OpenAPI lint job in CI
 - [ ] Contract validation of requests and responses in integration tests
-- [ ] `@RestControllerAdvice` that returns Problem Details
+- [x] `@RestControllerAdvice` that returns Problem Details
 - [ ] Request ID filter, JSON logs, masking of activation codes and tokens
 - [ ] `Clock` bean, pagination helper
 - [ ] Spring Modulith dependency and an `ApplicationModules.verify()` test
@@ -49,6 +49,11 @@ Started: 2026-12-02
   - Lint: `docker run --rm -v <repo>/contracts:/spec redocly/cli:2.86.0 lint /spec/openapi.yaml` (no Node.js on this machine). 0 errors; 8 expected `no-unused-components` warnings until F-08 adds paths.
 - Lint job done (2026-12-02, PR #3): job `Contract (lint)` in `ci.yml` runs `npx --yes @redocly/cli@2.86.0 lint contracts/openapi.yaml --format=github-actions` (Node.js is preinstalled on the runner; errors fail, warnings are annotations only). Added as the third required check in the ruleset "main protection" (the rules API replaces the whole rule list, so all four rules are sent again).
 - Push blocked (2026-12-02): GitHub email privacy now rejects pushes from the real address (GH007). This repository's `user.email` is set to the noreply address `56514814+tek0t0@users.noreply.github.com`; the two unpushed commits were re-authored before the push. Set it with `--global` to cover other repositories.
+- Decided (2026-12-03), step 3 error handling, the simplest variant of each choice:
+  1. No extra error code for 405/406/415: every 4xx except 404 maps to `VALIDATION_FAILED` (only client programming errors hit those statuses). No contract change.
+  2. The Java `ErrorCode` enum holds only codes the backend returns now (`VALIDATION_FAILED`, `NOT_FOUND`, `INTERNAL_ERROR`); later features add theirs with their status.
+  3. `instance` is left to Spring. Tested (2026-12-03): for responses from our `@ExceptionHandler` methods Spring sets **no** `instance`, and it omits `type` when it is the default `about:blank`. The 404 body is `{"detail":"The requested resource was not found.","status":404,"title":"Not Found","code":"NOT_FOUND"}`, so 404 bodies for "missing" and "foreign" are byte-identical, and the test compares the whole body.
+  - Kept out for now: handling `HandlerMethodValidationException` with field errors (no constrained request parameters exist yet; it still returns 400 `VALIDATION_FAILED`), class-level ("global") validation errors (F-17 adds them for BR-2), sorting of field errors.
 - No AI attribution anywhere (2026-12-02): the rule in `docs/ai-interaction.md` now covers pull requests and comments too; the line was removed from PR #1's description.
 
 ## Next
