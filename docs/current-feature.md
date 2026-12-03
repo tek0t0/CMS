@@ -27,7 +27,7 @@ Started: 2026-12-02
 - [x] OpenAPI lint job in CI
 - [x] Contract validation of requests and responses in integration tests
 - [x] `@RestControllerAdvice` that returns Problem Details
-- [ ] Request ID filter, JSON logs, masking of activation codes and tokens
+- [x] Request ID filter, JSON logs, masking of activation codes and tokens
 - [x] `Clock` bean, pagination helper
 - [ ] Spring Modulith dependency and an `ApplicationModules.verify()` test
 
@@ -66,6 +66,12 @@ Started: 2026-12-02
   - `common/Pagination.withStableSort(pageable, defaultSort)`: keeps page number and size, applies the endpoint's default sort plus `id` as tie-breaker, ignores any client sort (the contract has no sort parameter).
   - Tests: `PaginationTests` (unit: tie-breaker, page and size kept, client sort ignored); `PaginationIntegrationTests` (`size=500` gives `page.size` 100, default 20, list shape `{content, page}`), each response validated against the probe contract (`/probe/page` references the real `PageNumber`, `PageSize` and `PageMetadata`; the probe response schema has `additionalProperties: false`, so Spring's old direct `PageImpl` format would fail). The probe validator moved into a shared test helper, `ProbeContract.VALIDATOR`.
   - "Stable default sort" on real data is proven with database queries in the list features (F-12, F-14, F-18).
+- Request ID, JSON logs and masking done (2026-12-03), step 6:
+  - `common/RequestIdFilter` (`OncePerRequestFilter`, highest precedence): a fresh UUID per request in the MDC (`requestId`) and in the `X-Request-Id` response header. An incoming `X-Request-Id` is ignored (simplest, and clients cannot inject text into the logs). No tracing library (Micrometer Tracing) for now. The contract's description mentions the header.
+  - Plain-text logs locally and in tests show the ID via `logging.pattern.correlation=[%X{requestId:-}] `. The ` ` is a deliberate escaped space: a plain trailing space is stripped by editors on save (that happened during the work), and the ID then sticks to the logger name.
+  - JSON logs in production only: `logging.structured.format.console=ecs` in `application-prod.properties` (Elastic Common Schema, one JSON object per line; MDC values become fields). Checked by running the app locally with the setting: `{"@timestamp":...,"log":{"level":"INFO",...},"service":{"name":"signage-api"},"message":"Started SignageApplication ...","ecs":{"version":"8.11"}}`.
+  - Masking approach: **request data is never logged**, instead of a regex masking layer in the log output (fragile, easy to bypass). `spring.mvc.log-request-details=false` and `spring.mvc.log-resolved-exception=false` set explicitly; the catch-all logs only method and path (`getRequestURI()`, no query string); exception messages of our own code must not contain credentials (`DomainException` Javadoc).
+  - `LoggingIntegrationTests` (`OutputCaptureExtension`): fresh UUID per response, incoming ID ignored, the 500 log line carries the request ID, and secrets sent in the `Authorization` header, the query string, broken JSON, a wrong field type and an invalid body never appear in the output. Negative check: with `-Dspring.mvc.log-resolved-exception=true` the secret test fails, because Spring then logs `Resolved [HttpMessageNotReadableException: JSON parse error: ... "SECRET-WRONG-TYPE" ...]`.
 - No AI attribution anywhere (2026-12-02): the rule in `docs/ai-interaction.md` now covers pull requests and comments too; the line was removed from PR #1's description.
 
 ## Next
