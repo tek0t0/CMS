@@ -21,6 +21,14 @@ The API is also part of the portfolio: reviewers should be able to read a clear,
 - Errors use RFC 9457 Problem Details with a stable `code` field; paths are versioned (`/v1/admin/**`, `/v1/player/**`).
 - The contract is published (for example Swagger UI) for reviewers.
 
+### Implementation (F-07, 2026-12-03)
+
+- **OpenAPI 3.0.3**, not 3.1: the contract validator fully supports 3.0; nothing in the API needs 3.1.
+- **Lint:** Redocly CLI ("recommended" rules) in the CI job `Contract (lint)`, a required check on `main`.
+- **Contract validation:** `com.atlassian.oai:openapi-request-validator-mockmvc` in MockMvc tests (`openApi().isValid(...)`). Real endpoints are validated against `contracts/openapi.yaml`; F-07's test-only probes use a probe contract whose shared parts are `$ref`s into the real one.
+- **Error codes:** the contract's `ErrorCode` enum is strict, so a code is added to the contract before the backend returns it; the Java `ErrorCode` enum holds only the codes the backend uses.
+- **Lists:** `{ content, page }` with Spring Data's `PageMetadata` shape; page size defaults to 20 and is capped at 100 (not rejected).
+
 ## Alternatives considered
 
 | Option | Why not |
