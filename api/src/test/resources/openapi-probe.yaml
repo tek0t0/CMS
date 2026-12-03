@@ -38,6 +38,28 @@ paths:
       responses:
         '404':
           $ref: '../../../../contracts/openapi.yaml#/components/responses/NotFound'
+  /probe/page:
+    get:
+      operationId: probePage
+      parameters:
+        - $ref: '../../../../contracts/openapi.yaml#/components/parameters/PageNumber'
+        - $ref: '../../../../contracts/openapi.yaml#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: One page of items in the contract's list shape.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [content, page]
+                properties:
+                  content:
+                    type: array
+                    items:
+                      type: string
+                  page:
+                    $ref: '../../../../contracts/openapi.yaml#/components/schemas/PageMetadata'
   /probe/failure:
     get:
       operationId: probeFailure

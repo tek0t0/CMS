@@ -4,9 +4,6 @@ import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.open
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.atlassian.oai.validator.OpenApiInteractionValidator;
-import com.atlassian.oai.validator.report.LevelResolver;
-import com.atlassian.oai.validator.report.ValidationReport;
-import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -18,15 +15,8 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 @WebMvcTest(ProbeController.class)
 class ApiExceptionHandlerIntegrationTests {
 
-    // Every response is validated against the probe contract, whose error responses are the real ones
-    // from contracts/openapi.yaml. Loaded as a file (tests run in api/) so its relative $refs resolve.
-    // Request validation is off: these probes send invalid requests on purpose.
-    private static final OpenApiInteractionValidator CONTRACT = OpenApiInteractionValidator.createForSpecificationUrl(
-                    Path.of("src/test/resources/openapi-probe.yaml").toUri().toString())
-            .withLevelResolver(LevelResolver.create()
-                    .withLevel("validation.request", ValidationReport.Level.IGNORE)
-                    .build())
-            .build();
+    // Every response is validated against the probe contract (error responses = the real contract's).
+    private static final OpenApiInteractionValidator CONTRACT = ProbeContract.VALIDATOR;
 
     @Autowired
     MockMvcTester mvc;

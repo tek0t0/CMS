@@ -45,7 +45,7 @@
 - [x] Contract validation of requests and responses in integration tests
 - [x] `@RestControllerAdvice` that returns Problem Details
 - [ ] Request ID filter, JSON logs, masking of activation codes and tokens
-- [ ] `Clock` bean, pagination helper
+- [x] `Clock` bean, pagination helper
 - [ ] Spring Modulith dependency and an `ApplicationModules.verify()` test
 
 ## Tests

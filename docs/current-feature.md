@@ -28,7 +28,7 @@ Started: 2026-12-02
 - [x] Contract validation of requests and responses in integration tests
 - [x] `@RestControllerAdvice` that returns Problem Details
 - [ ] Request ID filter, JSON logs, masking of activation codes and tokens
-- [ ] `Clock` bean, pagination helper
+- [x] `Clock` bean, pagination helper
 - [ ] Spring Modulith dependency and an `ApplicationModules.verify()` test
 
 ### Decisions and notes
@@ -60,6 +60,12 @@ Started: 2026-12-02
   - Request validation is set to `IGNORE` for the probe contract (`LevelResolver`, key `validation.request`): the probes send invalid requests on purpose. Real endpoints (F-08 on) validate requests and responses against `contracts/openapi.yaml`.
   - Every test in `ApiExceptionHandlerIntegrationTests` ends with `assertThat(result).matches(openApi().isValid(CONTRACT))`.
   - Negative check: adding a required property to the real `Problem` schema made all 5 tests fail (`validation.response.body.schema.required`), so the refs resolve and a backend/contract mismatch breaks the build. Contract restored afterwards.
+- `Clock` and pagination done (2026-12-03), step 5:
+  - `common/ClockConfiguration`: `Clock` bean = `Clock.systemUTC()`. Code injects `Clock` and uses `Instant.now(clock)`; tests replace the bean with a fixed clock.
+  - Pagination through Spring Data's web support, configured in `application.properties`: `spring.data.web.pageable.default-page-size=20`, `max-page-size=100` (larger sizes are capped silently, matching the contract), `serialization-mode=via-dto` (a returned `Page` is written as `{ content, page: { size, number, totalElements, totalPages } }`, exactly the contract's `PageMetadata`, no mapping code). Controllers take a `Pageable` parameter and return `Page<T>`.
+  - `common/Pagination.withStableSort(pageable, defaultSort)`: keeps page number and size, applies the endpoint's default sort plus `id` as tie-breaker, ignores any client sort (the contract has no sort parameter).
+  - Tests: `PaginationTests` (unit: tie-breaker, page and size kept, client sort ignored); `PaginationIntegrationTests` (`size=500` gives `page.size` 100, default 20, list shape `{content, page}`), each response validated against the probe contract (`/probe/page` references the real `PageNumber`, `PageSize` and `PageMetadata`; the probe response schema has `additionalProperties: false`, so Spring's old direct `PageImpl` format would fail). The probe validator moved into a shared test helper, `ProbeContract.VALIDATOR`.
+  - "Stable default sort" on real data is proven with database queries in the list features (F-12, F-14, F-18).
 - No AI attribution anywhere (2026-12-02): the rule in `docs/ai-interaction.md` now covers pull requests and comments too; the line was removed from PR #1's description.
 
 ## Next
