@@ -29,7 +29,7 @@ Started: 2026-12-02
 - [x] `@RestControllerAdvice` that returns Problem Details
 - [x] Request ID filter, JSON logs, masking of activation codes and tokens
 - [x] `Clock` bean, pagination helper
-- [ ] Spring Modulith dependency and an `ApplicationModules.verify()` test
+- [x] Spring Modulith dependency and an `ApplicationModules.verify()` test
 
 ### Decisions and notes
 
@@ -72,6 +72,12 @@ Started: 2026-12-02
   - JSON logs in production only: `logging.structured.format.console=ecs` in `application-prod.properties` (Elastic Common Schema, one JSON object per line; MDC values become fields). Checked by running the app locally with the setting: `{"@timestamp":...,"log":{"level":"INFO",...},"service":{"name":"signage-api"},"message":"Started SignageApplication ...","ecs":{"version":"8.11"}}`.
   - Masking approach: **request data is never logged**, instead of a regex masking layer in the log output (fragile, easy to bypass). `spring.mvc.log-request-details=false` and `spring.mvc.log-resolved-exception=false` set explicitly; the catch-all logs only method and path (`getRequestURI()`, no query string); exception messages of our own code must not contain credentials (`DomainException` Javadoc).
   - `LoggingIntegrationTests` (`OutputCaptureExtension`): fresh UUID per response, incoming ID ignored, the 500 log line carries the request ID, and secrets sent in the `Authorization` header, the query string, broken JSON, a wrong field type and an invalid body never appear in the output. Negative check: with `-Dspring.mvc.log-resolved-exception=true` the secret test fails, because Spring then logs `Resolved [HttpMessageNotReadableException: JSON parse error: ... "SECRET-WRONG-TYPE" ...]`.
+- Spring Modulith done (2026-12-03), step 7:
+  - `spring-modulith-bom` 2.2.0 imported in `<dependencyManagement>` (version in the `spring-modulith.version` property; not managed by Spring Boot; 2.2.0 is built against Spring Boot 4.2.0 and brings ArchUnit 1.5.1), plus `spring-modulith-starter-test` (test scope).
+  - `ModularityTests` (unit test, Surefire, about 3 s, no Spring context): `ApplicationModules.of(SignageApplication.class).verify()`. Each direct sub-package of `io.github.tek0t0.signage` is a module; types in a module's base package are its API, sub-packages are internal; no cycles. Today the only module is `common`.
+  - Negative check: two throwaway modules where one used a class from the other's `internal` sub-package failed with "Module 'zzalpha' depends on non-exposed type ... within module 'zzbeta'". Removed afterwards. Trap: the check reads compiled classes, so deleted classes stay in `target/` until `mvnw clean`.
+  - With our flat packages, a module's internals are package-private (repositories, entities), and Modulith adds the cycle check and the "no use of another module's internals" rule. Generating module documentation (`Documenter`) is not set up yet.
+- Flaky CI again (2026-12-03): the `Dependencies` job failed with `Failed to submit snapshot: HttpError` (GitHub's dependency submission API rejected the upload without details; no dependency had changed). `gh run rerun <id> --failed` turned it green. Together with the Maven Central 429 from F-06, this job is the flaky one; if it keeps happening, consider making the submission step `continue-on-error` and keeping only the review as the blocking part.
 - No AI attribution anywhere (2026-12-02): the rule in `docs/ai-interaction.md` now covers pull requests and comments too; the line was removed from PR #1's description.
 
 ## Next

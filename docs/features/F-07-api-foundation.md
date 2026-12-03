@@ -46,7 +46,7 @@
 - [x] `@RestControllerAdvice` that returns Problem Details
 - [x] Request ID filter, JSON logs, masking of activation codes and tokens
 - [x] `Clock` bean, pagination helper
-- [ ] Spring Modulith dependency and an `ApplicationModules.verify()` test
+- [x] Spring Modulith dependency and an `ApplicationModules.verify()` test
 
 ## Tests
 
