@@ -95,7 +95,7 @@ Started: <date>
 - Never commit or push without being asked, and never while the build or tests fail.
 - Conventional commit messages (`feat:`, `fix:`, `chore:`, `test:`, `docs:`, `refactor:`).
 - One feature or fix per commit.
-- Never put "Generated with Claude", `Co-Authored-By: Claude` or similar attribution in commit messages.
+- Never put "Generated with Claude", `Co-Authored-By: Claude` or similar attribution in commit messages, pull request titles or descriptions, PR or issue comments, or anywhere else.
 
 ## Code Changes
 

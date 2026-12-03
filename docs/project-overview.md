@@ -473,7 +473,7 @@ The API is **contract-first**: the OpenAPI file is written by hand before the co
 | ------------- | --------------------------------------------------------------------------------------------------------- |
 | Versioning    | `/v1` prefix                                                                                              |
 | Two surfaces  | `/v1/admin/**` (JWT with organization and role) and `/v1/player/**` (device token, tiny cache-friendly responses) |
-| Errors        | RFC 9457 Problem Details, stable machine-readable `code`, field-level validation errors. Initial codes: `VALIDATION_FAILED`, `NAME_ALREADY_EXISTS`, `QUOTA_EXCEEDED`, `UPLOAD_EXPIRED`, `INVALID_FILE`, `STALE_VERSION`; each slice adds its own |
+| Errors        | RFC 9457 Problem Details, stable machine-readable `code`, field-level validation errors. Initial codes: `VALIDATION_FAILED`, `NOT_FOUND`, `NAME_ALREADY_EXISTS`, `QUOTA_EXCEEDED`, `UPLOAD_EXPIRED`, `INVALID_FILE`, `STALE_VERSION`, `INTERNAL_ERROR`; each slice adds its own (contract first: the `ErrorCode` enum in `contracts/openapi.yaml`) |
 | Status codes  | 400 invalid input, 401 unauthenticated, 403 not allowed, 404 not found or not in your organization, 409 conflict (duplicate name, stale version), 413 too large, 429 rate limited |
 | Lists         | Pagination with a maximum page size and stable default sort                                               |
 | Concurrency   | Optimistic locking with `version` on playlists                                                            |
