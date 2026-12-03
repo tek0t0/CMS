@@ -1,0 +1,46 @@
+openapi: 3.0.3
+info:
+  title: Probe contract (tests only)
+  version: 0.0.0
+  description: |
+    Contract for the test-only ProbeController. Its error responses are references into the real
+    contract (contracts/openapi.yaml), so the tests prove that ApiExceptionHandler produces exactly
+    the Problem format the real contract defines. Relative paths resolve from this file's location.
+paths:
+  /probe/validated:
+    post:
+      operationId: probeValidated
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                count:
+                  type: integer
+      responses:
+        '204':
+          description: Valid body.
+        '400':
+          $ref: '../../../../contracts/openapi.yaml#/components/responses/ValidationFailed'
+  /probe/items/{id}:
+    get:
+      operationId: probeItem
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '404':
+          $ref: '../../../../contracts/openapi.yaml#/components/responses/NotFound'
+  /probe/failure:
+    get:
+      operationId: probeFailure
+      responses:
+        '500':
+          $ref: '../../../../contracts/openapi.yaml#/components/responses/InternalError'

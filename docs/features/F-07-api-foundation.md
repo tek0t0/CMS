@@ -42,7 +42,7 @@
 
 - [x] `contracts/openapi.yaml` skeleton: `/v1`, admin JWT and device-token security schemes, Problem schema, error code enum, pagination parameters
 - [x] OpenAPI lint job in CI
-- [ ] Contract validation of requests and responses in integration tests
+- [x] Contract validation of requests and responses in integration tests
 - [x] `@RestControllerAdvice` that returns Problem Details
 - [ ] Request ID filter, JSON logs, masking of activation codes and tokens
 - [ ] `Clock` bean, pagination helper

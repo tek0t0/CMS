@@ -1,7 +1,12 @@
 package io.github.tek0t0.signage.common;
 
+import static com.atlassian.oai.validator.mockmvc.OpenApiValidationMatchers.openApi;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.atlassian.oai.validator.OpenApiInteractionValidator;
+import com.atlassian.oai.validator.report.LevelResolver;
+import com.atlassian.oai.validator.report.ValidationReport;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -12,17 +17,31 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 @WebMvcTest(ProbeController.class)
 class ApiExceptionHandlerIntegrationTests {
+
+    // Every response is validated against the probe contract, whose error responses are the real ones
+    // from contracts/openapi.yaml. Loaded as a file (tests run in api/) so its relative $refs resolve.
+    // Request validation is off: these probes send invalid requests on purpose.
+    private static final OpenApiInteractionValidator CONTRACT = OpenApiInteractionValidator.createForSpecificationUrl(
+                    Path.of("src/test/resources/openapi-probe.yaml").toUri().toString())
+            .withLevelResolver(LevelResolver.create()
+                    .withLevel("validation.request", ValidationReport.Level.IGNORE)
+                    .build())
+            .build();
+
     @Autowired
     MockMvcTester mvc;
 
     @Test
     void missingResourceReturnsNotFoundProblem() {
-        assertThat(mvc.get().uri("/probe/items/1"))
+        MvcTestResult result = mvc.get().uri("/probe/items/1").exchange();
+
+        assertThat(result)
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
                 .extractingPath("$.code")
                 .isEqualTo("NOT_FOUND");
+        assertThat(result).matches(openApi().isValid(CONTRACT));
     }
 
     @Test
@@ -43,6 +62,7 @@ class ApiExceptionHandlerIntegrationTests {
                 .asArray()
                 .containsExactlyInAnyOrder("name", "count");
         assertThat(result).bodyText().doesNotContain("rejectedValue");
+        assertThat(result).matches(openApi().isValid(CONTRACT));
     }
 
     @Test
@@ -56,6 +76,7 @@ class ApiExceptionHandlerIntegrationTests {
                 .exchange();
         assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
         assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("VALIDATION_FAILED");
+        assertThat(result).matches(openApi().isValid(CONTRACT));
     }
 
     @Test
@@ -80,6 +101,7 @@ class ApiExceptionHandlerIntegrationTests {
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
         assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("INTERNAL_ERROR");
         assertThat(result).bodyText().doesNotContain("internal detail");
+        assertThat(result).matches(openApi().isValid(CONTRACT));
     }
 
     // Spring omits "type" when it is the default about:blank, and sets no "instance" for our handlers.
@@ -89,5 +111,6 @@ class ApiExceptionHandlerIntegrationTests {
         assertThat(result).bodyJson().extractingPath("$.status").isEqualTo(404);
         assertThat(result).bodyJson().extractingPath("$.detail").isEqualTo("The requested resource was not found.");
         assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("NOT_FOUND");
+        assertThat(result).matches(openApi().isValid(CONTRACT));
     }
 }

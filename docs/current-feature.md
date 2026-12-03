@@ -25,7 +25,7 @@ Started: 2026-12-02
 
 - [x] `contracts/openapi.yaml` skeleton: `/v1`, admin JWT and device-token security schemes, Problem schema, error code enum, pagination parameters
 - [x] OpenAPI lint job in CI
-- [ ] Contract validation of requests and responses in integration tests
+- [x] Contract validation of requests and responses in integration tests
 - [x] `@RestControllerAdvice` that returns Problem Details
 - [ ] Request ID filter, JSON logs, masking of activation codes and tokens
 - [ ] `Clock` bean, pagination helper
@@ -54,6 +54,12 @@ Started: 2026-12-02
   2. The Java `ErrorCode` enum holds only codes the backend returns now (`VALIDATION_FAILED`, `NOT_FOUND`, `INTERNAL_ERROR`); later features add theirs with their status.
   3. `instance` is left to Spring. Tested (2026-12-03): for responses from our `@ExceptionHandler` methods Spring sets **no** `instance`, and it omits `type` when it is the default `about:blank`. The 404 body is `{"detail":"The requested resource was not found.","status":404,"title":"Not Found","code":"NOT_FOUND"}`, so 404 bodies for "missing" and "foreign" are byte-identical, and the test compares the whole body.
   - Kept out for now: handling `HandlerMethodValidationException` with field errors (no constrained request parameters exist yet; it still returns 400 `VALIDATION_FAILED`), class-level ("global") validation errors (F-17 adds them for BR-2), sorting of field errors.
+- Contract validation done (2026-12-03), step 4:
+  - Dependency `com.atlassian.oai:openapi-request-validator-mockmvc` 3.0.0 (test scope, version in the `openapi-request-validator.version` property; not managed by Spring Boot). Despite the artifact rename, the Java packages are unchanged (`com.atlassian.oai.validator...`). Works with Spring 7: `openApi().isValid(validator)` returns a `ResultMatcher`, and `MockMvcTester` takes it via `assertThat(result).matches(...)`.
+  - `api/src/test/resources/openapi-probe.yaml` describes the probe endpoints; its 400/404/500 responses are `$ref`s to `../../../../contracts/openapi.yaml#/components/responses/...`. The validator loads it as a **file** (`Path.of("src/test/resources/openapi-probe.yaml")`, tests run in `api/`), so the relative refs resolve from the source location; loaded from the classpath (`target/test-classes`) the relative path would be one level off.
+  - Request validation is set to `IGNORE` for the probe contract (`LevelResolver`, key `validation.request`): the probes send invalid requests on purpose. Real endpoints (F-08 on) validate requests and responses against `contracts/openapi.yaml`.
+  - Every test in `ApiExceptionHandlerIntegrationTests` ends with `assertThat(result).matches(openApi().isValid(CONTRACT))`.
+  - Negative check: adding a required property to the real `Problem` schema made all 5 tests fail (`validation.response.body.schema.required`), so the refs resolve and a backend/contract mismatch breaks the build. Contract restored afterwards.
 - No AI attribution anywhere (2026-12-02): the rule in `docs/ai-interaction.md` now covers pull requests and comments too; the line was removed from PR #1's description.
 
 ## Next
