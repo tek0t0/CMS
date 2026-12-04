@@ -19,7 +19,7 @@ Each file is the only place its details live: requirements, business rules, deci
 | [F-05](F-05-local-environment-and-schema.md) | Local environment and schema baseline | Feature | M0 | 4 h | F-02 | Done |
 | [F-06](F-06-ci-pipeline.md) | CI pipeline | Feature | M0 | 4 h | F-02, F-05 | Done |
 | [F-07](F-07-api-foundation.md) | API foundation | Feature | M0 | 6 h | F-05, F-06 | Done |
-| [F-08](F-08-auth-tenancy-provisioning.md) | Authentication, tenancy and organization provisioning | Feature | M0 | 7 h | F-05, F-07 | In progress |
+| [F-08](F-08-auth-tenancy-provisioning.md) | Authentication, tenancy and organization provisioning | Feature | M0 | 7 h | F-05, F-07 | Done |
 | [F-09](F-09-admin-ui-shell.md) | Admin UI shell | Feature | M0 | 6 h | F-08 | Not started |
 | [F-10](F-10-demo-deployment.md) | Demo deployment | Feature | M0 | 7 h | F-06, F-09 | Not started |
 | [F-11](F-11-plans-entitlements-quotas.md) | Plans, entitlements and quotas | Feature | M1 | 8 h | F-08, F-09 | Not started |
