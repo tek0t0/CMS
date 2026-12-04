@@ -20,7 +20,7 @@ A few operations are set-based rather than entity-based: the quota counter, rewr
 - One `EntitlementService` resolves effective limits (override wins over plan). Code checks entitlement keys (`max_screens`, `total_storage_bytes`, `show_watermark`, ...), never plan codes. An ArchUnit rule enforces this.
 - Storage quota is reserved with one atomic conditional update through JdbcClient, for example `UPDATE organization SET storage_used_bytes = storage_used_bytes + :size WHERE id = :org AND storage_used_bytes + :size <= :limit`; zero rows updated means `QUOTA_EXCEEDED`. Releases use the same counter. The `CHECK (storage_used_bytes >= 0)` constraint guards against double releases.
 - JdbcClient is also used for the playlist item rewrite and the cleanup job (`FOR UPDATE SKIP LOCKED`). JPA stays for ordinary CRUD and `@Version` locking. After a JdbcClient update, entities already loaded in the same transaction are not trusted.
-- Overrides are set by the operator through a documented SQL runbook until an internal admin screen exists.
+- Overrides are set by the platform operator through a documented SQL runbook until an internal admin screen exists.
 
 ## Alternatives considered
 

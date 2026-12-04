@@ -12,7 +12,7 @@ The product needs self-service signup, email verification, password reset, brute
 
 Everything runs on one VPS. Keycloak's own sizing guide puts its base memory at about 1.25 GB, which is the largest single item on that server. Keycloak is common in Java job listings, which matters for the portfolio goal.
 
-Until the Public launch gate, self-registration is off in production; the operator creates accounts.
+Until the Public launch gate, self-registration is off in production; the platform operator creates accounts.
 
 ## Decision
 
