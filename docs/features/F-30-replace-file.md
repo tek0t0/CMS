@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As an editor, I want to replace a menu image without rebuilding playlists, so that a price change takes one upload.*
+*As an operator, I want to replace a menu image without rebuilding playlists, so that a price change takes one upload.*
 
 ## Requirements
 

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.atlassian.oai.validator.OpenApiInteractionValidator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -13,6 +14,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 @WebMvcTest(ProbeController.class)
+// Error handling and pagination only: security filters are off here (they are tested in the security module).
+@AutoConfigureMockMvc(addFilters = false)
 class ApiExceptionHandlerIntegrationTests {
 
     // Every response is validated against the probe contract (error responses = the real contract's).
@@ -80,6 +83,23 @@ class ApiExceptionHandlerIntegrationTests {
         assertNotFoundProblem(foreign);
         assertThat(missing.getResponse().getContentAsString())
                 .isEqualTo(foreign.getResponse().getContentAsString());
+    }
+
+    @Test
+    void unknownPathReturnsNotFoundProblemWithCode() {
+        // Spring's own exceptions (here NoResourceFoundException) reach the handler without a body.
+        MvcTestResult result = mvc.get().uri("/probe/does-not-exist").exchange();
+
+        assertThat(result).hasStatus(HttpStatus.NOT_FOUND).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("NOT_FOUND");
+    }
+
+    @Test
+    void unsupportedMethodReturnsProblemWithCode() {
+        MvcTestResult result = mvc.delete().uri("/probe/items/1").exchange();
+
+        assertThat(result).hasStatus(HttpStatus.METHOD_NOT_ALLOWED).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("VALIDATION_FAILED");
     }
 
     @Test

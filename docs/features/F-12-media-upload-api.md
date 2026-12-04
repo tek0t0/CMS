@@ -57,6 +57,8 @@
 
 SeaweedFS integration tests: happy path, wrong magic bytes, size mismatch, double finalize, parallel quota, cross-tenant finalize returns 404, expired upload.
 
+Carried over from F-08 (first tenant resource): with `TenantFixture.createTwoOrganizations()`, a user of organization A reading media of organization B gets 404 with a body identical to a missing id (BR-1, F-08 acceptance criterion 3). The media repository must pass the ArchUnit tenant rule (`ArchitectureTests`).
+
 ## Learning focus
 
 AWS SDK v2 and presigned URLs, validating files by content, idempotent endpoints.

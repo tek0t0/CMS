@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As an editor, I want to save the full ordered list of slides in one request, so that changes reach the TVs immediately and parallel edits never overwrite each other silently.*
+*As an operator, I want to save the full ordered list of slides in one request, so that changes reach the TVs immediately and parallel edits never overwrite each other silently.*
 
 ## Requirements
 

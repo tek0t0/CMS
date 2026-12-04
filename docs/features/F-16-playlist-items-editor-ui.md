@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As an editor, I want to add, order and time slides in one screen and save once, so that changes reach the TVs immediately.*
+*As an operator, I want to add, order and time slides in one screen and save once, so that changes reach the TVs immediately.*
 
 ## Requirements
 

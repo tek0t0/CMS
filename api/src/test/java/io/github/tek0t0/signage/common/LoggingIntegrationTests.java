@@ -3,6 +3,7 @@ package io.github.tek0t0.signage.common;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,13 +14,24 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.web.context.WebApplicationContext;
 
 @WebMvcTest(ProbeController.class)
 @ExtendWith(OutputCaptureExtension.class)
 class LoggingIntegrationTests {
 
-    @Autowired
     MockMvcTester mvc;
+
+    /**
+     * Only the request-ID filter runs: the slice's default security would reject the probe requests. That
+     * tokens in rejected requests stay out of the log with the real security chain is tested by
+     * {@code security.InvalidTokenIntegrationTests}.
+     */
+    @BeforeEach
+    void setUp(@Autowired WebApplicationContext context, @Autowired RequestIdFilter requestIdFilter) {
+        mvc = MockMvcTester.from(
+                context, builder -> builder.addFilters(requestIdFilter).build());
+    }
 
     @Test
     void everyResponseCarriesAFreshRequestId() {

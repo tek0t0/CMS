@@ -15,7 +15,7 @@
 
 *As the product owner, I want limits to come from plan data and per-organization overrides, so that I can give a pilot customer 12 screens without a code change.*
 
-*As an editor, I want uploads that would exceed my storage to fail cleanly, so that I am never left with half-saved files.*
+*As an operator, I want uploads that would exceed my storage to fail cleanly, so that I am never left with half-saved files.*
 
 ## Requirements
 

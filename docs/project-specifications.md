@@ -24,8 +24,8 @@ This creates wasted time, outdated content and inconsistent screens. The Digital
 ## Users
 
 - **Business Owner / Operator** (bar, restaurant, shop, store, mall): Needs to change what plays on which screen in minutes, without a designer and without walking to the TV.
-- **Content Editor (staff / event or marketing manager):** Uploads event posters, menu images and promotions, arranges playlists, sets start and end dates so old events disappear on their own.
-- **Organization Admin:** Manages screens, plan limits and (later) team members. Often the same person as the owner in the MVP.
+- **Operator (staff / event or marketing manager):** Uploads event posters, menu images and promotions, arranges playlists, sets start and end dates so old events disappear on their own, adds and pairs screens.
+- **Organization Admin:** Manages organization settings, the plan and (later) team members and billing. Often the same person as the owner in the MVP.
 - **Screen Installer (operator at the TV):** Opens a short URL on the TV, types a code, and is done. Must work with a TV remote.
 - **Multi-location Business (later)** (chains, malls): Many screens across sites, needs groups and bulk operations.
 
@@ -98,7 +98,7 @@ A separate, deliberately lightweight React app opened on a TV, mini PC, tablet o
 - Self-service signup with a Free plan; automatic, idempotent organization provisioning on first login. Self-registration stays off in production until the Public launch gate; until then the operator creates accounts (including a shared demo account)
 - OAuth2 / OIDC with a standard provider; the backend is a stateless JWT resource server
 - Admin UI uses Authorization Code flow with PKCE (no passwords or secrets in the UI)
-- Roles: `ORG_ADMIN`, `EDITOR`, `VIEWER`, enforced with method-level security. VIEWER is read-only; EDITOR manages media, playlists and assignment; ORG\_ADMIN also manages screens, pairing and settings
+- Roles: `ORG_ADMIN`, `OPERATOR`, `VIEWER`, enforced with method-level security. VIEWER is read-only (dormant until invitations); OPERATOR manages media, playlists, assignment, screens and pairing; ORG\_ADMIN also manages organization settings, the plan and later users (F-08 renamed EDITOR to OPERATOR)
 - One organization per user in the MVP; tenant resolved from the verified `sub` claim through our `membership` table
 - Shared database and schema; `organization_id` on every tenant-owned table
 - Tenant is always taken from a verified token claim, never from request input
@@ -164,7 +164,7 @@ This is a technology-neutral model. It is not set in stone:
 
 - externalUserId (identity provider user ID)
 - organizationId
-- role (ORG\_ADMIN | EDITOR | VIEWER)
+- role (ORG\_ADMIN | OPERATOR | VIEWER)
 - *passwords and profiles stay in the identity provider*
 
 **MEDIA**
