@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As an editor, I want separate playlists for menus and events, so that each screen shows the right kind of content.*
+*As an operator, I want separate playlists for menus and events, so that each screen shows the right kind of content.*
 
 ## Requirements
 

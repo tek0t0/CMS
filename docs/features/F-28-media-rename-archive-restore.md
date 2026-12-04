@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As an editor, I want to rename and archive media safely, so that the library stays tidy without breaking screens.*
+*As an operator, I want to rename and archive media safely, so that the library stays tidy without breaking screens.*
 
 ## Requirements
 

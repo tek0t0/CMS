@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As an organization admin, I want to register each TV once and get a short code for it, so that the installer can pair it in seconds.*
+*As an operator, I want to register each TV once and get a short code for it, so that the installer can pair it in seconds.*
 
 ## Requirements
 
@@ -29,14 +29,14 @@
 ## Decisions that apply
 
 - Code generation and collision retry, role permissions: overview, Features D and F.
-- The code is a credential: never logged, shown only to `ORG_ADMIN`.
+- The code is a credential: never logged, shown only to `OPERATOR` and `ORG_ADMIN` (the person pairing the TV needs it). Screen and code endpoints use `@RequireOperator` (role decision in F-08).
 - Screen quota check from F-11, inside the create transaction.
 - `GET /v1/admin/screens?playlistId=` serves the playlist delete dialog, so `playlist` never depends on `screen`.
 - Screen `rotation` (0, 90, 180, 270; default 0): overview, Features D. Already in V1.
 
 ## Acceptance criteria
 
-- Given a new screen, then it gets an immutable ID and a 6-character code without 0, O, 1 or I, unique across all organizations. Only admins see the code.
+- Given a new screen, then it gets an immutable ID and a 6-character code without 0, O, 1 or I, unique across all organizations. Only operators and admins see the code; a `VIEWER` does not.
 - Given a FREE organization with 3 screens (paired or not) and no override, when a 4th is created, then it fails with `QUOTA_EXCEEDED`.
 - Given a paired screen, when the code is regenerated, then the state becomes REVOKED until a device pairs again (the token check itself comes in F-20).
 - Given a screen is deleted, then its quota slot is freed and its token is revoked.
@@ -53,7 +53,7 @@
 
 ## Tests
 
-BR-3, BR-4 (screen part), BR-8, code alphabet, code hidden from `VIEWER` and `EDITOR`, cross-tenant 404.
+BR-3, BR-4 (screen part), BR-8, code alphabet, code hidden from `VIEWER`, `VIEWER` cannot create or change screens (403), cross-tenant 404.
 
 ## Learning focus
 

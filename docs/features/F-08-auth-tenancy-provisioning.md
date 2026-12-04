@@ -20,7 +20,7 @@
 - **REQ-001** Self-service signup with the Free plan.
 - **REQ-002** Organization created automatically and idempotently on first login.
 - **REQ-004** Backend is a stateless JWT resource server.
-- **REQ-005** Roles `ORG_ADMIN`, `EDITOR`, `VIEWER` enforced with method-level security.
+- **REQ-005** Roles `ORG_ADMIN`, `OPERATOR` (renamed from `EDITOR` during this feature), `VIEWER` enforced with method-level security.
 - **REQ-006** Every read and write scoped to the caller's organization; other tenants' data returns 404.
 - **REQ-007** Tenant taken only from the verified token, never from request input.
 

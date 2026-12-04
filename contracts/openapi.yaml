@@ -95,12 +95,12 @@ components:
     Role:
       type: string
       description: |
-        Role of the user in their organization. `VIEWER` reads; `EDITOR` also manages media,
-        playlists and playlist assignment; `ORG_ADMIN` also manages screens, pairing and
-        organization settings.
+        Role of the user in their organization. `VIEWER` reads; `OPERATOR` also runs the screens
+        day to day (media, playlists, playlist assignment, screens and pairing); `ORG_ADMIN` also
+        administers the account (organization settings, plan; later users and billing).
       enum:
         - ORG_ADMIN
-        - EDITOR
+        - OPERATOR
         - VIEWER
 
     MeResponse:

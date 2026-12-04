@@ -20,10 +20,10 @@ class RoleProbeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void read() {}
 
-    @PostMapping("/edit")
-    @RequireEditor
+    @PostMapping("/operate")
+    @RequireOperator
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void edit() {}
+    void operate() {}
 
     @PostMapping("/administer")
     @RequireOrgAdmin

@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As an editor, I want to drop a batch of posters or promotions at once and watch each file upload, so that I can load content in minutes.*
+*As an operator, I want to drop a batch of posters or promotions at once and watch each file upload, so that I can load content in minutes.*
 
 ## Requirements
 

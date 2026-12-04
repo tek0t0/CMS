@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 class RoleMatrixIntegrationTests {
 
     private static final String READ = "/v1/admin/role-probe/read";
-    private static final String EDIT = "/v1/admin/role-probe/edit";
+    private static final String OPERATE = "/v1/admin/role-probe/operate";
     private static final String ADMINISTER = "/v1/admin/role-probe/administer";
 
     @Autowired
@@ -43,22 +43,22 @@ class RoleMatrixIntegrationTests {
     @Test
     void viewerCanReadButNotWrite() {
         assertThat(get(READ, orgs.viewerA())).hasStatus(HttpStatus.NO_CONTENT);
-        assertForbidden(post(EDIT, orgs.viewerA()));
+        assertForbidden(post(OPERATE, orgs.viewerA()));
         assertForbidden(post(ADMINISTER, orgs.viewerA()));
     }
 
     @Test
-    void editorCanEditButNotAdminister() {
-        assertThat(get(READ, orgs.editorA())).hasStatus(HttpStatus.NO_CONTENT);
-        assertThat(post(EDIT, orgs.editorA())).hasStatus(HttpStatus.NO_CONTENT);
-        assertForbidden(post(ADMINISTER, orgs.editorA()));
+    void operatorCanOperateButNotAdminister() {
+        assertThat(get(READ, orgs.operatorA())).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(post(OPERATE, orgs.operatorA())).hasStatus(HttpStatus.NO_CONTENT);
+        assertForbidden(post(ADMINISTER, orgs.operatorA()));
     }
 
     @Test
     void orgAdminCanDoEverything() {
-        // Role hierarchy: ORG_ADMIN includes EDITOR and VIEWER.
+        // Role hierarchy: ORG_ADMIN includes OPERATOR and VIEWER.
         assertThat(get(READ, orgs.adminA())).hasStatus(HttpStatus.NO_CONTENT);
-        assertThat(post(EDIT, orgs.adminA())).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(post(OPERATE, orgs.adminA())).hasStatus(HttpStatus.NO_CONTENT);
         assertThat(post(ADMINISTER, orgs.adminA())).hasStatus(HttpStatus.NO_CONTENT);
     }
 
@@ -71,7 +71,7 @@ class RoleMatrixIntegrationTests {
     @Test
     void requestsWithoutTokenAreUnauthenticated() {
         assertUnauthenticated(mvc.get().uri(READ).exchange());
-        assertUnauthenticated(mvc.post().uri(EDIT).exchange());
+        assertUnauthenticated(mvc.post().uri(OPERATE).exchange());
     }
 
     @Test

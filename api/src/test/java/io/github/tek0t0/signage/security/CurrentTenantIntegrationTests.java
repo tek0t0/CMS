@@ -37,9 +37,9 @@ class CurrentTenantIntegrationTests {
     void resolvesTheOrganizationOfTheAuthenticatedUser() {
         TwoOrganizations orgs = fixture.createTwoOrganizations();
 
-        authenticateAs(orgs.editorA());
+        authenticateAs(orgs.operatorA());
         assertThat(currentTenant.organizationId()).isEqualTo(orgs.organizationA());
-        assertThat(currentTenant.userId()).isEqualTo(orgs.editorA().subject());
+        assertThat(currentTenant.userId()).isEqualTo(orgs.operatorA().subject());
 
         authenticateAs(orgs.adminB());
         assertThat(currentTenant.organizationId()).isEqualTo(orgs.organizationB());

@@ -26,7 +26,7 @@
 
 ## Decisions that apply
 
-- `EDITOR` and `ORG_ADMIN` may assign (overview, Features F).
+- `OPERATOR` and `ORG_ADMIN` may assign (`@RequireOperator`; overview, Features F).
 - All or nothing: one transaction for the whole request.
 
 ## Acceptance criteria

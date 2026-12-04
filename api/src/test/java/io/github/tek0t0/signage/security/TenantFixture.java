@@ -46,7 +46,7 @@ public class TenantFixture {
             @Nullable Role role) {}
 
     /** Organization A with one user per role, and organization B with an admin. */
-    public record TwoOrganizations(TestUser adminA, TestUser editorA, TestUser viewerA, TestUser adminB) {
+    public record TwoOrganizations(TestUser adminA, TestUser operatorA, TestUser viewerA, TestUser adminB) {
 
         public UUID organizationA() {
             return adminA.organizationId();
@@ -62,7 +62,7 @@ public class TenantFixture {
         UUID organizationB = createOrganization("Organization B");
         return new TwoOrganizations(
                 addMember(organizationA, Role.ORG_ADMIN),
-                addMember(organizationA, Role.EDITOR),
+                addMember(organizationA, Role.OPERATOR),
                 addMember(organizationA, Role.VIEWER),
                 addMember(organizationB, Role.ORG_ADMIN));
     }

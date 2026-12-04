@@ -32,6 +32,6 @@ Requires a Java 25 JDK on `JAVA_HOME`.
 - Flyway migrations go in `src/main/resources/db/migration/`.
 - Health, readiness and liveness come from Spring Boot Actuator (`/actuator/health`); do not write custom health controllers.
 - Business endpoints live under `/v1/admin/**` and `/v1/player/**` (see `contracts/openapi.yaml`).
-- Security (`security` module): stateless JWT resource server; Keycloak proves identity, roles come from our `membership` table (`MembershipAuthoritiesConverter`). Inject `CurrentTenant` for the organization id; never take it from the request. Put `@RequireEditor` / `@RequireOrgAdmin` on write endpoints; `/v1/admin/**` already requires `VIEWER`.
+- Security (`security` module): stateless JWT resource server; Keycloak proves identity, roles come from our `membership` table (`MembershipAuthoritiesConverter`). Inject `CurrentTenant` for the organization id; never take it from the request. Put `@RequireOperator` (media, playlists, assignment, screens, pairing) or `@RequireOrgAdmin` (organization settings, plan, later users) on write endpoints; `/v1/admin/**` already requires `VIEWER`.
 - Tenant repositories (`media`, `playlist`, `screen`) extend `Repository<T, UUID>` and every query method name contains `OrganizationId`; `ArchitectureTests` enforces this.
 - Tests with tenant data: `@Import(TenantFixture.class)` (test package `security`), `createTwoOrganizations()`, and `.with(fixture.as(user))` on MockMvc requests. Validate responses with `ApiContract.VALIDATOR`.

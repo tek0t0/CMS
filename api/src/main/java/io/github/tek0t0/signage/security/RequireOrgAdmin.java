@@ -8,8 +8,9 @@ import java.lang.annotation.Target;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
- * Requires {@code ORG_ADMIN}. Put it on every endpoint that changes screens, pairing (activation codes)
- * or organization settings. See the role matrix on {@link RequireEditor}.
+ * Requires {@code ORG_ADMIN}. Put it on every endpoint that administers the account: organization
+ * settings (name, time zone), plan, and later users, roles and billing. See the role matrix on
+ * {@link RequireOperator}.
  */
 @Target({ElementType.METHOD, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)

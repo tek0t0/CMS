@@ -17,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * Admin API security: a stateless OAuth2 resource server (ADR-003). Keycloak proves who the caller is;
  * the organization and the role come from our {@code membership} table (ADR-002).
  *
- * <p>URL rules are the outer fence, {@code @RequireEditor} / {@code @RequireOrgAdmin} on each write
+ * <p>URL rules are the outer fence, {@code @RequireOperator} / {@code @RequireOrgAdmin} on each write
  * endpoint the inner one:
  *
  * <ul>
@@ -82,7 +82,7 @@ class SecurityConfiguration {
     }
 
     /**
-     * {@code ORG_ADMIN > EDITOR > VIEWER}: a check for a role also admits every higher role. Used by the URL
+     * {@code ORG_ADMIN > OPERATOR > VIEWER}: a check for a role also admits every higher role. Used by the URL
      * rules and by method security. Static, as Spring Security recommends for beans that method security
      * needs early.
      */
@@ -90,8 +90,8 @@ class SecurityConfiguration {
     static RoleHierarchy roleHierarchy() {
         return RoleHierarchyImpl.withDefaultRolePrefix()
                 .role("ORG_ADMIN")
-                .implies("EDITOR")
-                .role("EDITOR")
+                .implies("OPERATOR")
+                .role("OPERATOR")
                 .implies("VIEWER")
                 .build();
     }

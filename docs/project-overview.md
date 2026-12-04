@@ -55,8 +55,8 @@ Any business that runs digital screens has the same problem: bars and restaurant
 | User Type                           | Primary Needs                                                           |
 | ----------------------------------- | ----------------------------------------------------------------------- |
 | **Business Owner / Operator** (bar, restaurant, shop, store, mall) | Change what plays on which screen in minutes, without a designer        |
-| **Content Editor (staff)**          | Upload posters, menus and promotions, order playlists, set expiry dates |
-| **Organization Admin**              | Manage screens, plan limits and (later) team members                    |
+| **Operator (staff)**                | Upload posters, menus and promotions, order playlists, set expiry dates, add and pair screens |
+| **Organization Admin**              | Organization settings, plan and (later) team members and billing        |
 | **Screen Installer (at the TV)**    | Open a short URL, type a short code, done. Must work with a TV remote   |
 | **Multi-location Business (later)** (chains, malls) | Many screens across sites, screen groups, bulk operations               |
 | **Portfolio Reviewer**              | Clean architecture, tests, CI, live demo, documentation                 |
@@ -153,13 +153,13 @@ A separate, deliberately lightweight React app.
 ### F. Authentication and Organizations
 
 - Self-service signup with a Free plan. Organization is created automatically and idempotently on first login.
-- Until the Public launch gate, self-registration is **off in production**: signup is built and tested locally and in CI, and the operator creates accounts in Keycloak (including a shared demo account for reviewers). Switching it on is a realm setting, together with a production email provider. Locally and in CI, Keycloak mail goes to Mailpit.
+- Until the Public launch gate, self-registration is **off in production**: signup is built and tested locally and in CI, and the platform operator creates accounts in Keycloak (including a shared demo account for reviewers). Switching it on is a realm setting, together with a production email provider. Locally and in CI, Keycloak mail goes to Mailpit.
 - OAuth2 / OIDC with a standard provider. Backend is a stateless JWT resource server.
 - Admin UI uses Authorization Code flow with PKCE.
-- Roles: `ORG_ADMIN`, `EDITOR`, `VIEWER`. Inviting more users is deferred.
-  - `VIEWER`: read-only.
-  - `EDITOR`: manages media, playlists and playlist assignment.
-  - `ORG_ADMIN`: everything an editor can do, plus screens, pairing (activation codes) and organization settings.
+- Roles: `ORG_ADMIN`, `OPERATOR`, `VIEWER` (decided in F-08: `EDITOR` was renamed to `OPERATOR` and took over screens and pairing). Inviting more users is deferred, so every signup is the `ORG_ADMIN` of their own organization.
+  - `VIEWER`: read-only. Dormant in the MVP: nobody gets it until invitations exist; no viewer-specific UI work before then.
+  - `OPERATOR`: runs the screens day to day: media, playlists, playlist assignment, screens (create, rename, orientation, rotation, delete) and pairing (see and regenerate activation codes). The person at the TV with the remote needs the code.
+  - `ORG_ADMIN`: everything an operator can do, plus account administration: organization settings (name, time zone, because the time zone changes how every date-only validity window is read), plan and usage, and later users, roles and billing.
 - One organization per user in the MVP (`membership.external_user_id` is unique).
 - The tenant is resolved from the verified `sub` claim through our own `membership` table, not through Keycloak Organizations.
 
@@ -325,12 +325,12 @@ erDiagram
 | `content_type`  | `IMAGE`, `VIDEO` (`MENU` later)                     |
 | `media_status`  | `PENDING`, `READY`, `FAILED`, `ABANDONED`, `ARCHIVED` |
 | `pairing_state` | `UNPAIRED`, `PAIRED`, `REVOKED`                     |
-| `role`          | `ORG_ADMIN`, `EDITOR`, `VIEWER`                     |
+| `role`          | `ORG_ADMIN`, `OPERATOR`, `VIEWER` (V2 renamed `EDITOR`) |
 | `sub_status`    | `ACTIVE`, `PAST_DUE`, `CANCELED`                    |
 
 ### PostgreSQL Schema Draft (Flyway `V1__init.sql`)
 
-This was the starting point. Since F-05, `api/src/main/resources/db/migration/V1__init.sql` is the source of truth; it adds two FK indexes to this draft (`playlist_item (media_id)`, `screen (playlist_id)`), because PostgreSQL does not index foreign-key columns.
+This was the starting point. Since F-05, `api/src/main/resources/db/migration/V1__init.sql` is the source of truth; it adds two FK indexes to this draft (`playlist_item (media_id)`, `screen (playlist_id)`), because PostgreSQL does not index foreign-key columns. `V2__rename_editor_role_to_operator.sql` (F-08) renames the role `EDITOR` to `OPERATOR` in `membership`.
 
 ```sql
 -- V1__init.sql (draft)
@@ -654,7 +654,7 @@ Verified (see `docs/Roadmap/Tech stack review.md`): Keycloak Organizations is fu
 - Shared database and schema, `organization_id` on every tenant-owned table.
 - Names are unique per organization (case-insensitive). Activation codes are globally unique.
 - Storage keys are prefixed `org/{orgId}/...`, which also makes per-tenant export and GDPR deletion simple.
-- Tenant comes from a verified token claim. Roles (`ORG_ADMIN`, `EDITOR`, `VIEWER`) are enforced with method-level security.
+- Tenant comes from a verified token claim. Roles (`ORG_ADMIN`, `OPERATOR`, `VIEWER`) are enforced with method-level security.
 
 ### Two Security Contexts
 

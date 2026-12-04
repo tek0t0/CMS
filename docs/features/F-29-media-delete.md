@@ -13,7 +13,7 @@
 
 ## Goal
 
-*As an editor, I want to delete media and see first which playlists it affects, so that I never break a screen by surprise.*
+*As an operator, I want to delete media and see first which playlists it affects, so that I never break a screen by surprise.*
 
 ## Requirements
 
