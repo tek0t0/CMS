@@ -25,7 +25,40 @@ servers:
   - url: /
     description: Same origin as the API (locally http://localhost:8080). Paths include the /v1 prefix.
 
-paths: {}
+tags:
+  - name: Organization
+    description: The signed-in user, their organization, role and plan.
+
+paths:
+  /v1/admin/me:
+    get:
+      operationId: getMe
+      tags: [Organization]
+      summary: Current user, organization, role and plan
+      description: |
+        Returns who the caller is and which organization they work in. The admin UI calls it right
+        after login.
+
+        On the first call of a new user (first login after signup) the organization is created
+        here: one organization, the caller as its `ORG_ADMIN`, and a subscription to the default
+        plan (`FREE`). Parallel first calls create exactly one organization. Provisioning requires a
+        verified email (`email_verified` claim); otherwise the response is 403 `EMAIL_NOT_VERIFIED`.
+        Any authenticated caller may call it, whatever their role.
+      security:
+        - adminJwt: []
+      responses:
+        '200':
+          description: The caller, their organization, role and plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
 components:
   securitySchemes:
@@ -54,7 +87,66 @@ components:
         - UPLOAD_EXPIRED
         - INVALID_FILE
         - STALE_VERSION
+        - UNAUTHENTICATED
+        - FORBIDDEN
+        - EMAIL_NOT_VERIFIED
         - INTERNAL_ERROR
+
+    Role:
+      type: string
+      description: |
+        Role of the user in their organization. `VIEWER` reads; `EDITOR` also manages media,
+        playlists and playlist assignment; `ORG_ADMIN` also manages screens, pairing and
+        organization settings.
+      enum:
+        - ORG_ADMIN
+        - EDITOR
+        - VIEWER
+
+    MeResponse:
+      type: object
+      additionalProperties: false
+      required: [user, organization, role, plan]
+      properties:
+        user:
+          type: object
+          additionalProperties: false
+          required: [id]
+          properties:
+            id:
+              type: string
+              description: Subject (`sub`) of the identity provider; stable for the user's lifetime.
+              example: 8f14e45f-ceea-467a-9575-0b7e1d1a2c3d
+            email:
+              type: string
+              nullable: true
+              example: owner@example.com
+        organization:
+          type: object
+          additionalProperties: false
+          required: [id, name, timeZone]
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+              example: owner's organization
+            timeZone:
+              type: string
+              description: IANA time zone used for date-only input (validity windows).
+              example: UTC
+        role:
+          $ref: '#/components/schemas/Role'
+        plan:
+          type: object
+          additionalProperties: false
+          required: [code]
+          properties:
+            code:
+              type: string
+              description: Plan code for display. Clients must not derive limits from it.
+              example: FREE
 
     FieldError:
       type: object
@@ -151,6 +243,27 @@ components:
         default: 20
 
   responses:
+    Unauthenticated:
+      description: |
+        Missing, invalid or expired access token (code `UNAUTHENTICATED`). The `WWW-Authenticate`
+        header carries the Bearer challenge.
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: |
+        Authenticated, but not allowed: the role does not permit the action, or the user has no
+        organization yet (code `FORBIDDEN`). On `GET /v1/admin/me`, also an unverified email (code
+        `EMAIL_NOT_VERIFIED`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     ValidationFailed:
       description: Invalid input (code `VALIDATION_FAILED`, with field-level `errors`).
       content:

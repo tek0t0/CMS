@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Not started |
+| **Status** | In progress |
 | **Milestone** | M0 Walking skeleton |
 | **Type** | Feature |
 | **Priority** | Must |

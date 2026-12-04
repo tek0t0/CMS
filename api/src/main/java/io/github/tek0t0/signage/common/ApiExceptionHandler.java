@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -23,9 +25,33 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(DomainException.class)
     ResponseEntity<ProblemDetail> handleDomainException(DomainException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.code().status(), ex.getMessage());
-        problem.setProperty("code", ex.code().name());
-        return ResponseEntity.status(ex.code().status()).body(problem);
+        return problem(ex.code(), ex.getMessage());
+    }
+
+    /**
+     * Missing, invalid or expired token. Reaches this handler from the security filter chain (see
+     * {@code security.ProblemDetailsSecurityHandler}). The exception message is not exposed: it can
+     * describe the token.
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<ProblemDetail> handleAuthenticationException(AuthenticationException ex) {
+        return problem(ErrorCode.UNAUTHENTICATED, "Authentication is required.");
+    }
+
+    /**
+     * Authenticated but not allowed: a {@code @PreAuthorize} denial inside a controller or service, or a
+     * URL rule in the security filter chain. Without this handler, the catch-all below would turn a
+     * method-security denial into a 500.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ProblemDetail> handleAccessDeniedException(AccessDeniedException ex) {
+        return problem(ErrorCode.FORBIDDEN, "You are not allowed to perform this action.");
+    }
+
+    private static ResponseEntity<ProblemDetail> problem(ErrorCode code, String detail) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(code.status(), detail);
+        problem.setProperty("code", code.name());
+        return ResponseEntity.status(code.status()).body(problem);
     }
 
     @ExceptionHandler(Exception.class)

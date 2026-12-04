@@ -19,6 +19,8 @@
         <openapi-request-validator.version>3.0.0</openapi-request-validator.version>
         <!-- Not managed by Spring Boot; 2.2.0 is built against Spring Boot 4.2.0. -->
         <spring-modulith.version>2.2.0</spring-modulith.version>
+        <!-- Not managed by Spring Boot; the same version Spring Modulith 2.2.0 brings in. -->
+        <archunit.version>1.5.1</archunit.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -48,6 +50,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
+        <!-- Stateless JWT resource server: validates Keycloak access tokens (ADR-003). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-flyway</artifactId>
@@ -70,6 +77,19 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- jwt() request post-processor for MockMvc: tests send authenticated requests without Keycloak. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Architecture rules that Spring Modulith cannot express (tenant repositories). -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit</artifactId>
+            <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
