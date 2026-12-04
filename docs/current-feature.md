@@ -47,7 +47,7 @@ Started: 2026-12-03
 - F-07 `@WebMvcTest` probe tests run without security filters (error handling only); the token-not-logged guarantee with the real chain moved to `InvalidTokenIntegrationTests`.
 - Cross-tenant 404 test added to F-12's Tests (first tenant resource).
 - Verified end to end on 2026-12-04 against the local Keycloak with a real signed token: no token 401, first login provisions (ORG_ADMIN, FREE), second call same organization, tampered signature 401, token without the `signage-api` audience 401, no token in the log.
-- Found, not fixed (pre-existing from F-07): Spring's built-in errors such as an unknown path (`NoResourceFoundException`) return Problem Details without `code`, because `ApiExceptionHandler.handleExceptionInternal` only adds it when the body is already a `ProblemDetail`.
+- Fixed in a separate commit (pre-existing from F-07): Spring's built-in errors such as an unknown path (`NoResourceFoundException`) or an unsupported method returned Problem Details without `code`, because they reach `ApiExceptionHandler.handleExceptionInternal` without a body; the handler now builds the body first.
 
 ## Next
 

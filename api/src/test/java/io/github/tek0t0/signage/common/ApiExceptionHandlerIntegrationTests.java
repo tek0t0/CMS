@@ -86,6 +86,23 @@ class ApiExceptionHandlerIntegrationTests {
     }
 
     @Test
+    void unknownPathReturnsNotFoundProblemWithCode() {
+        // Spring's own exceptions (here NoResourceFoundException) reach the handler without a body.
+        MvcTestResult result = mvc.get().uri("/probe/does-not-exist").exchange();
+
+        assertThat(result).hasStatus(HttpStatus.NOT_FOUND).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("NOT_FOUND");
+    }
+
+    @Test
+    void unsupportedMethodReturnsProblemWithCode() {
+        MvcTestResult result = mvc.delete().uri("/probe/items/1").exchange();
+
+        assertThat(result).hasStatus(HttpStatus.METHOD_NOT_ALLOWED).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        assertThat(result).bodyJson().extractingPath("$.code").isEqualTo("VALIDATION_FAILED");
+    }
+
+    @Test
     void unexpectedExceptionReturnsInternalErrorWithoutDetails() {
         MvcTestResult result = mvc.get().uri("/probe/failure").exchange();
 
