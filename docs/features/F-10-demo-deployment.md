@@ -20,7 +20,7 @@
 - Server size (4 GB minimum, 8 GB comfortable), Caddy, Keycloak memory limit: overview, Tech Stack. The hosting provider is still open.
 - ADR-009 Caddy; ADR-003 Keycloak memory limit.
 - R2: presigned URLs use the S3 API endpoint; public reads use a separate public base URL. Both come from configuration.
-- Self-registration is **off** in production until the Public launch gate (open signup needs terms, takedown and abuse monitoring first). Accounts are created by the platform operator in Keycloak, with the email already marked verified and the password set by the operator: the developer's own, and one shared demo account for reviewers (FREE plan limits). Signup itself is built and tested locally and in CI.
+- Self-registration is **off** in production until the Public launch gate (open signup needs terms, takedown and abuse monitoring first). Accounts are created by the platform operator in Keycloak, with the email already marked verified and the password set by the platform operator: the developer's own, and one shared demo account for reviewers (FREE plan limits). Signup itself is built and tested locally and in CI.
 - No email provider in production until the Public launch gate (no signup, no self-service password reset needed). Locally and in CI, Keycloak sends mail to Mailpit (F-05).
 - One environment during the MVP: every merge to main deploys to it. There is no real customer before the MVP. The staging/production split (release-tag deploys, rollback) is planned before the first customer pilot (roadmap backlog item 1).
 - Hosting candidate (price check, Nov 2026, ex VAT): **Hetzner CX33** (4 vCPU, 8 GB, 80 GB) at about €8.49 + €0.50 IPv4 a month, EU data centers. Contabo is cheaper (about €5.50–6.60 for 8 GB) but known for oversold CPU and slower disks; DigitalOcean and Linode are about $48 for 8 GB. Re-check prices and availability when the feature starts.
@@ -30,7 +30,7 @@
 
 - Given a merge to main, then images are built, pushed and deployed, and the health check is green within 10 minutes.
 - Given any public hostname (admin, API, player, auth), then it serves HTTPS with a valid certificate.
-- Given the deployed admin UI, then I can log in with an operator-created account and see my organization (the M0 exit check).
+- Given the deployed admin UI, then I can log in with an account created by the platform operator and see my organization (the M0 exit check).
 - Given the production login page, then there is no "Register" link, and the registration endpoint is disabled.
 
 ## Tasks

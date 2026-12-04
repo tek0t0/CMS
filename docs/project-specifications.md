@@ -95,7 +95,7 @@ A separate, deliberately lightweight React app opened on a TV, mini PC, tablet o
 
 ### E. Authentication and Multi-tenancy
 
-- Self-service signup with a Free plan; automatic, idempotent organization provisioning on first login. Self-registration stays off in production until the Public launch gate; until then the operator creates accounts (including a shared demo account)
+- Self-service signup with a Free plan; automatic, idempotent organization provisioning on first login. Self-registration stays off in production until the Public launch gate; until then the platform operator creates accounts (including a shared demo account)
 - OAuth2 / OIDC with a standard provider; the backend is a stateless JWT resource server
 - Admin UI uses Authorization Code flow with PKCE (no passwords or secrets in the UI)
 - Roles: `ORG_ADMIN`, `OPERATOR`, `VIEWER`, enforced with method-level security. VIEWER is read-only (dormant until invitations); OPERATOR manages media, playlists, assignment, screens and pairing; ORG\_ADMIN also manages organization settings, the plan and later users (F-08 renamed EDITOR to OPERATOR)

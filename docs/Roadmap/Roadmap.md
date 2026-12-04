@@ -16,7 +16,7 @@ The goal is a working, production-ready multi-tenant MVP, built end to end as ha
 - **Small vertical slices.** Each feature ships with its contract, migration, code and tests. Large features are split into backend and UI parts so each stays reviewable.
 - **Risk first.** Two one-hour spikes run in M0: the R2 presigned PUT check (F-03) and the real-TV browser check (F-01). Both can change the plan if they fail.
 - **Contract first.** The OpenAPI change for a feature is written and reviewed before its controller.
-- **Two release gates.** *Demo MVP* (end of M5) is a live product, tested end to end on a real TV (the developer's home TV). A pilot with a real customer (the friend's bar) comes after the MVP. *Public launch* (after the MVP) adds what open signup needs: single-use activation codes, account and data deletion, legal pages and abuse monitoring. Until then, self-registration is off in production; accounts (including a shared demo account for reviewers) are created by the operator.
+- **Two release gates.** *Demo MVP* (end of M5) is a live product, tested end to end on a real TV (the developer's home TV). A pilot with a real customer (the friend's bar) comes after the MVP. *Public launch* (after the MVP) adds what open signup needs: single-use activation codes, account and data deletion, legal pages and abuse monitoring. Until then, self-registration is off in production; accounts (including a shared demo account for reviewers) are created by the platform operator.
 
 ## Requirements inventory
 
@@ -82,7 +82,7 @@ Open questions from the original plan. Answers are recorded where they are used:
 | Q5 | Offline caching scope | Decided | Overview (Features E), F-25 |
 | Q6 | Position constraints | Decided: dense 0..n-1, unique | Overview (Features B, schema), F-15 |
 | Q7 | Activation code collisions | Decided: secure random, retry 5 times | Overview (Features D), F-18 |
-| Q8 | Role permissions | Decided | Overview (Features F), F-08 |
+| Q8 | Role permissions | Decided; revised in F-08: `EDITOR` renamed to `OPERATOR`, which also owns screens and pairing; `ORG_ADMIN` keeps account administration; `VIEWER` dormant until invitations | Overview (Features F), F-08 |
 | Q9 | `createdBy`, `updatedAt` | Decided: in V1 | Overview (schema), F-05 |
 | Q10 | Which media can be added to a playlist? | Decided: READY only | Overview (Features B), F-15 |
 | Q11 | Setting a customer's override (for example 12 screens) | Decided: SQL runbook, no seed migration | Overview (Features G), F-11 |
@@ -209,7 +209,7 @@ The highest risk is the TV browsers, and F-01 tests a real TV in M0.
 | R6 | Pilot feedback grows the scope | High | Medium | Feedback goes to the backlog unless it blocks playback | New Must items after the M3 exit |
 | R7 | Browser storage on TVs too small for offline media | Medium | Medium | Measure in F-01; evict unreferenced files (F-26); FREE plan caps storage at 500 MB | Cache write errors in the player |
 | R8 | Date-only expiry cuts a night event short | Medium | Medium | Next-day 00:00 default; time always editable; business-day-ends-at later | Users report early disappearances |
-| R9 | Reusable activation code is weaker than single-use pairing | Low | Medium | Rate limit, code shown only to admins, regenerate; single-use at the launch gate | Repeated failed pairing attempts |
+| R9 | Reusable activation code is weaker than single-use pairing | Low | Medium | Rate limit, code shown only to operators and admins (never to viewers), regenerate; single-use at the launch gate | Repeated failed pairing attempts |
 | R10 | Free-tier storage cost grows with users | Low | Low | Per-plan quotas; idle account cleanup at the launch gate | R2 usage near the free allowance |
 
 Charging customers needs legal and tax setup first (company status, VAT, terms). It is outside the MVP and tracked in the backlog.
