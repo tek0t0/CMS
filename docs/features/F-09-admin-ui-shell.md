@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Not started |
+| **Status** | In progress |
 | **Milestone** | M0 Walking skeleton |
 | **Type** | Feature |
 | **Priority** | Must |
@@ -48,10 +48,25 @@
 
 Component tests for the status badge and confirmation dialog; browser check of the login round trip, dark theme and drawer.
 
+### Browser check
+
+Prerequisites: `infra/` stack up, API running (`.\mvnw.cmd spring-boot:run` in `api/`), `npm run dev` in `admin-ui/`.
+
+- [ ] Open `http://localhost:5173` logged out: redirect to the Keycloak login page.
+- [ ] Register a user, verify the email in Mailpit (`http://localhost:8025`), land back in the app on `/media`.
+- [ ] Header shows the organization ("<name>'s organization"), role badge **Admin** and plan **FREE**; the page is dark.
+- [ ] DevTools → Application: no access, refresh or ID token in Local Storage or Session Storage.
+- [ ] Media, Playlists, Screens show an empty state; Settings shows organization, time zone, role and plan.
+- [ ] Under 1024 px the sidebar is replaced by ☰; the drawer opens, navigates and closes (link, Esc, outside click).
+- [ ] F5 on `/screens`: back on `/screens` after a quick re-login, no password prompt.
+- [ ] `/does-not-exist` shows "Page not found" with a link to Media.
+- [ ] API stopped + F5: a readable error with "Try again"; after starting the API, "Try again" recovers.
+- [ ] Log out: Keycloak login page; opening the app again asks for the password.
+
 ## Learning focus
 
 React + TypeScript setup, OIDC with PKCE in a single-page app, generated API clients.
 
 ## Open points
 
-- Choose the OIDC client library and the UI component approach (new dependencies; say why).
+- ~~Choose the OIDC client library and the UI component approach (new dependencies; say why).~~ Decided 2026-12-14: `oidc-client-ts` + `react-oidc-context` (standard OIDC, provider-neutral, in-memory token storage); Tailwind CSS + shadcn/ui (components owned as source in the app). See `docs/current-feature.md`.
