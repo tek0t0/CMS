@@ -29,6 +29,13 @@ The API is also part of the portfolio: reviewers should be able to read a clear,
 - **Error codes:** the contract's `ErrorCode` enum is strict, so a code is added to the contract before the backend returns it; the Java `ErrorCode` enum holds only the codes the backend uses.
 - **Lists:** `{ content, page }` with Spring Data's `PageMetadata` shape; page size defaults to 20 and is capped at 100 (not rejected).
 
+### Implementation in the admin UI (F-09, 2026-12-14)
+
+- **Types:** `openapi-typescript` generates `admin-ui/src/api/schema.d.ts` (`npm run generate:api`). The file is committed, so a contract change and its effect on the UI types land in one commit; the CI job `Admin UI (check, test, build)` (required on `main`) regenerates it and fails if it differs.
+- **Client:** `openapi-fetch` calls the API with paths, parameters and bodies typed from the same file; no runtime code is generated.
+- **Error codes:** UI messages are keyed by the generated `ErrorCode` (`satisfies Record<ErrorCode, string>`), so a new code in the contract fails the type check until the UI has a message for it. Unknown codes at runtime are shown as a generic error of their status.
+- `openapi-typescript` 7.13 needs the TypeScript compiler API, which TypeScript 7 no longer exposes; the UIs stay on TypeScript 5.9 until it does.
+
 ## Alternatives considered
 
 | Option | Why not |
