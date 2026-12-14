@@ -48,6 +48,50 @@ jobs:
       - name: Build and test
         run: ./mvnw -B verify
 
+  admin-ui:
+    name: Admin UI (check, test, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-ui
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same Node version as locally (.nvmrc); npm's download cache is keyed on the lock file.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: admin-ui/.nvmrc
+          cache: npm
+          cache-dependency-path: admin-ui/package-lock.json
+
+      # ci = exact versions from package-lock.json, and fails if it disagrees with package.json.
+      - name: Install dependencies
+        run: npm ci
+
+      # Contract first: the committed types must be what the contract generates today.
+      - name: API types match the contract
+        run: |
+          npm run generate:api
+          git diff --exit-code -- src/api/schema.d.ts || {
+            echo "::error file=admin-ui/src/api/schema.d.ts::Out of date with contracts/openapi.yaml. Run 'npm run generate:api' in admin-ui and commit the result."
+            exit 1
+          }
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
   dependencies:
     name: Dependencies (submit + review)
     runs-on: ubuntu-latest
@@ -75,6 +119,8 @@ jobs:
 
       # Fails the PR if it adds a dependency with a known vulnerability (any severity).
       # Only changes are judged; existing alerts on main are handled by Dependabot.
+      # npm dependencies need no submission step: GitHub reads admin-ui/package-lock.json directly,
+      # and the lock file lists the full tree.
       - name: Review dependency changes
         if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@v5

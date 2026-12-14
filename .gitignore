@@ -11,6 +11,9 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+# Public build settings of the admin UI (Keycloak URL, public client id), no secrets. Vite inlines
+# every VITE_ value into the browser bundle, so a secret must never go into this file anyway.
+!admin-ui/.env.development
 
 ### Backend (api/) ###
 api/target/
