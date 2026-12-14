@@ -84,7 +84,7 @@ Rules that apply to all code in this repository. App-specific commands live in e
 - No imports across apps (`admin-ui` and `player-ui` are independent).
 - The player stays lightweight: few dependencies, conservative browser features.
 - Tests: Vitest for unit tests; React Testing Library for component tests (admin UI). Test behavior the user sees, not implementation details.
-- ESLint for linting, Prettier for formatting. Lint, type check and tests run in CI and must pass.
+- oxlint for linting (the Vite template default since create-vite 9; runs ESLint's rules, including the React hooks rules, much faster), Prettier for formatting. Lint (warnings fail), type check, format check and tests run in CI and must pass.
 
 ## Testing
 

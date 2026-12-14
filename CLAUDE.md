@@ -37,7 +37,7 @@ Monorepo with one folder per deployable app. Each app has its own `CLAUDE.md` wi
 
 ```
 api/          Spring Boot backend (see api/CLAUDE.md)
-admin-ui/     React + TypeScript admin app        (not created yet)
+admin-ui/     React + TypeScript admin app        (see admin-ui/CLAUDE.md)
 player-ui/    lightweight React + TypeScript player (not created yet)
 contracts/    hand-written openapi.yaml (OpenAPI 3.0.3), source of truth for the API; lint: docker run --rm -v <repo>/contracts:/spec redocly/cli lint /spec/openapi.yaml
 infra/        docker-compose (PostgreSQL, SeaweedFS, Keycloak, Mailpit), Keycloak realm, SeaweedFS access rules
@@ -66,6 +66,7 @@ docker compose exec postgres psql -U <POSTGRES_USER> -d cms -c "select version, 
 | Service    | URL (host)                                  | Notes |
 | ---------- | ------------------------------------------- | ----- |
 | API        | `http://localhost:8080`                     | not in Compose; `.\mvnw.cmd spring-boot:run` in `api/` (profile `local`, reads `infra/.env`) |
+| Admin UI   | `http://localhost:5173`                     | not in Compose; `npm run dev` in `admin-ui/`; proxies `/v1` to the API |
 | PostgreSQL | `localhost:5432`, database `cms`            | data in volume `cms_postgres_data` |
 | Keycloak   | `http://localhost:8180`                     | admin console `/admin` (bootstrap admin from `.env`); realm pages `/realms/signage/...` |
 | Mailpit    | `http://localhost:8025` (SMTP on 1025)      | catches all mail, e.g. Keycloak's verification emails |

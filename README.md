@@ -11,9 +11,9 @@ Status: early development. See [docs/project-overview.md](docs/project-overview.
 | Folder       | Contents                                         |
 | ------------ | ------------------------------------------------ |
 | `api/`       | Spring Boot 4.2 backend (Java 25, Maven)         |
-| `admin-ui/`  | React + TypeScript admin app (planned)           |
+| `admin-ui/`  | React + TypeScript admin app (Vite, Tailwind, shadcn/ui) |
 | `player-ui/` | Lightweight React + TypeScript player (planned)  |
-| `contracts/` | Hand-written OpenAPI contract (planned)          |
+| `contracts/` | Hand-written OpenAPI 3.0.3 contract, source of truth for the API |
 | `infra/`     | Docker Compose for local services (PostgreSQL, SeaweedFS, Keycloak, Mailpit) |
 | `docs/`      | Project overview, specifications, ADRs           |
 
@@ -28,3 +28,17 @@ cd api
 ./mvnw verify               # unit + integration tests, formatting check
 ./mvnw spotless:apply       # format the code
 ```
+
+## Running the admin UI
+
+Requires Node.js 26 (`admin-ui/.nvmrc`), the local services from `infra/` (`docker compose up -d --wait`) and the backend.
+
+```bash
+cd admin-ui
+npm install
+npm run dev                 # http://localhost:5173, log in or register through Keycloak
+npm test                    # component and unit tests
+npm run build               # type check + production bundle
+```
+
+Verification emails from a local registration land in Mailpit at http://localhost:8025.
