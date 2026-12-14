@@ -39,6 +39,7 @@
 - [ ] VPS, DNS, Caddy with automatic HTTPS; forwarded headers trusted by Keycloak (`KC_PROXY_HEADERS`) and Spring (`server.forward-headers-strategy`)
 - [ ] Production compose file with a Keycloak memory limit; secrets from environment only
 - [ ] Production realm with self-registration off; your account and the shared demo account created in Keycloak
+- [ ] Admin UI in production (handover from F-09): add `admin-ui/.env.production` with `VITE_OIDC_AUTHORITY` (production realm URL) and `VITE_OIDC_CLIENT_ID` (public values only; without them the bundle stops at startup on purpose); the deploy builds `admin-ui` (`npm ci && npm run build`) and Caddy serves `dist/` as static files with an SPA fallback (`try_files {path} /index.html`, so `/screens` and F5 work); on the admin hostname Caddy also proxies `/v1/*` to the API, so the browser sees one origin and the API needs no CORS; the realm's `admin-ui` client gets the production redirect URI, post-logout redirect URI and web origin next to the localhost ones
 - [ ] Deploy job on main
 - [ ] Production configuration for the R2 bucket from F-03 (endpoint, scoped token, public base URL); CORS allows PUT from the admin origin and GET from the player origin, with allowed headers `content-type` and `cache-control` and exposed header `ETag`; replace the r2.dev URL with a custom domain (r2.dev is rate-limited). See the F-03 Results.
 - [ ] Decide self-hosted vs managed PostgreSQL for production (see Decisions)

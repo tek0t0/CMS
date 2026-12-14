@@ -2,7 +2,7 @@
 
 > A cloud-hosted platform for managing what plays on many screens, from one place.
 >
-> **Working title:** no product name yet. **Status:** early development. Repository structure is in place; first feature slices are next.
+> **Working title:** no product name yet. **Status:** early development, milestone M0 (walking skeleton). Local environment, CI, the API foundation with Keycloak login and organization provisioning, and the admin UI shell are built; the demo deployment (F-10) is next. Current progress: [docs/features/README.md](features/README.md).
 
 **Legend:** items marked **Decided** come from the design discussions. Items marked **Proposed** are sensible production defaults that still need your confirmation. Items marked **Open** are listed again in [Open Questions](#-open-questions).
 
@@ -906,4 +906,4 @@ Resolved with the roadmap defaults (23 Nov 2026, see `docs/Roadmap/Roadmap.md`, 
 
 ---
 
-_Last updated: November 2026_
+_Last updated: December 2026_
