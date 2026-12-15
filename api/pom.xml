@@ -21,6 +21,10 @@
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <!-- Not managed by Spring Boot; the same version Spring Modulith 2.2.0 brings in. -->
         <archunit.version>1.5.1</archunit.version>
+        <!-- Not a direct dependency: swagger-core (via openapi-request-validator, test scope) brings in
+             guava 32.1.3, which has a known vulnerability (deserialization memory exhaustion, fixed in 33.7.2).
+             Remove this pin once swagger-core ships a fixed guava itself. -->
+        <guava.version>33.7.2-jre</guava.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -30,6 +34,11 @@
                 <version>${spring-modulith.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
