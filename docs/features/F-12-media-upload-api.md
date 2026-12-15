@@ -34,6 +34,7 @@
 - ADR-005: quota reserved with the conditional `UPDATE` from F-11.
 - Storage key `org/{orgId}/media/{uuid}`; content is immutable per key.
 - Use the R2 findings in F-03 (Results).
+- Production storage set up in F-10 (decision 13): bucket `lumavo-media` (EU jurisdiction), public base URL `https://media.lumavo.app`, CORS for `admin.` and `tv.`. This feature creates the **bucket-scoped API token** (Object Read & Write on `lumavo-media` only), adds it to the server's `.env` (see `infra/prod/.env.example`) and the password manager, and tests the API against it.
 
 ## Acceptance criteria
 

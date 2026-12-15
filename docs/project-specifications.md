@@ -1,6 +1,6 @@
 # Digital Signage CMS - Project Specifications
 
-**Working title:** Digital Signage CMS (no product name yet). Based on the consolidated requirements (v1.0, 6 Nov 2026), reshaped into a project-spec layout. Undecided items are collected in the final section, Open Questions.
+**Working title:** Digital Signage CMS, working name **Lumavo** since F-10. Based on the consolidated requirements (v1.0, 6 Nov 2026), reshaped into a project-spec layout. Undecided items are collected in the final section, Open Questions.
 
 ## Problem (Core Idea)
 

@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: Digital Signage CMS API
+  title: Lumavo API
   version: 0.1.0
   description: |
-    Contract-first API of the Digital Signage CMS (ADR-006). This file is the source of truth;
+    Contract-first API of Lumavo, the digital signage CMS (ADR-006). This file is the source of truth;
     the backend and the frontends follow it.
 
     Two surfaces, each path carries its version prefix:
@@ -19,7 +19,7 @@ info:
     reporting a problem.
   license:
     name: Proprietary
-    url: https://github.com/tek0t0/CMS
+    url: https://github.com/tek0t0/lumavo
 
 servers:
   - url: /

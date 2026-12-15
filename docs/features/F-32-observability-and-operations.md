@@ -38,6 +38,7 @@
 - [ ] Nightly backup job and restore runbook
 - [ ] Restore test: restore a backup into a fresh database once and confirm the app works on it
 - [ ] Error tracking and uptime check
+- [ ] Decide whether a log UI is needed on top of F-10's journald logs (30 days; Caddy access logs 30 days; Keycloak login events 6 months): self-hosted Grafana + Loki (~0.5–1 GB memory) or a hosted EU log service (needs a data processing agreement). See F-10 decision 14.
 - [ ] Disk-space alert
 - [ ] Extend `docs/runbooks/server-operations.md` (from F-10) with backup, restore and the recurring tasks below
 

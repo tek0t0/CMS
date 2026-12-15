@@ -21,7 +21,7 @@ Each file is the only place its details live: requirements, business rules, deci
 | [F-07](F-07-api-foundation.md) | API foundation | Feature | M0 | 6 h | F-05, F-06 | Done |
 | [F-08](F-08-auth-tenancy-provisioning.md) | Authentication, tenancy and organization provisioning | Feature | M0 | 7 h | F-05, F-07 | Done |
 | [F-09](F-09-admin-ui-shell.md) | Admin UI shell | Feature | M0 | 6 h | F-08 | Done |
-| [F-10](F-10-demo-deployment.md) | Demo deployment | Feature | M0 | 7 h | F-06, F-09 | Not started |
+| [F-10](F-10-demo-deployment.md) | Demo deployment | Feature | M0 | 7 h | F-06, F-09 | In progress |
 | [F-11](F-11-plans-entitlements-quotas.md) | Plans, entitlements and quotas | Feature | M1 | 8 h | F-08, F-09 | Not started |
 | [F-12](F-12-media-upload-api.md) | Media upload API | Feature | M1 | 9 h | F-03, F-11 | Not started |
 | [F-13](F-13-media-upload-ui.md) | Media upload UI | Feature | M1 | 5 h | F-09, F-12 | Not started |
