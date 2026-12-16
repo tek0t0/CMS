@@ -2,7 +2,7 @@
 #
 # Stage 1 compiles the jar with the Maven wrapper, so the build is the same on any machine with Docker.
 # Tests are not run here: CI runs them on every pull request before anything reaches main.
-FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS build
+FROM eclipse-temurin:26.0.2.1_1-jdk-noble AS build
 WORKDIR /build
 
 # Dependencies first: this layer is reused as long as pom.xml and the wrapper don't change.
@@ -19,7 +19,7 @@ RUN java -Djarmode=tools -jar application.jar extract --layers --destination ext
 
 
 # Stage 2: runtime only. JRE, no build tools, no sources, not root.
-FROM eclipse-temurin:25.0.5.1_2-jre-noble
+FROM eclipse-temurin:26.0.2.1_1-jre-noble
 LABEL org.opencontainers.image.source="https://github.com/tek0t0/lumavo" \
       org.opencontainers.image.description="Lumavo API (Spring Boot)"
 
