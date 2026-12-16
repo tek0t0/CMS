@@ -1,6 +1,6 @@
 # CLAUDE.md (api)
 
-Backend of the Digital Signage CMS. See the root `CLAUDE.md` and `docs/project-overview.md` for the product context.
+Backend of Lumavo (digital signage CMS). See the root `CLAUDE.md` and `docs/project-overview.md` for the product context.
 
 ## Commands
 

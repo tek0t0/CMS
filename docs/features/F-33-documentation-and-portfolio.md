@@ -31,7 +31,7 @@
 - [ ] ADRs reviewed and updated
 - [ ] Swagger UI on the demo
 - [ ] Demo seed data and a 3-minute demo script
-- [ ] Shared demo account (self-registration is off until the Public launch): login shown in the README, plus a script that resets its data to the seed
+- [ ] Demo access for reviewers: personal accounts on request (decided in F-10, no shared login; the README says "demo access on request"), plus a script that fills a new account's organization with the demo seed data
 - [ ] `CLAUDE.md` files checked against the Definition of Done and architecture rules
 
 ## Learning focus

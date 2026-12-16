@@ -1,0 +1,25 @@
+# Update PRs for the pinned base images (F-10 decision 7f). Maven and npm get security updates only
+# (repository settings); their version updates are not switched on here.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories:
+      - /api
+      - /infra/caddy
+      - /infra/keycloak
+    schedule:
+      interval: weekly
+    groups:
+      docker-images:
+        patterns: ["*"]
+
+  # Images named in compose files (postgres in production; the local stack too).
+  - package-ecosystem: docker-compose
+    directories:
+      - /infra
+      - /infra/prod
+    schedule:
+      interval: weekly
+    groups:
+      compose-images:
+        patterns: ["*"]

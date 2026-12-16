@@ -27,15 +27,15 @@
   "oauth2DevicePollingInterval": 5,
   "enabled": true,
   "sslRequired": "external",
-  "registrationAllowed": true,
+  "registrationAllowed": "${REALM_REGISTRATION_ALLOWED:true}",
   "registrationEmailAsUsername": false,
   "rememberMe": false,
-  "verifyEmail": true,
+  "verifyEmail": "${REALM_VERIFY_EMAIL:true}",
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": false,
   "editUsernameAllowed": false,
-  "bruteForceProtected": false,
+  "bruteForceProtected": true,
   "permanentLockout": false,
   "maxTemporaryLockouts": 0,
   "bruteForceStrategy": "MULTIPLE",
@@ -640,10 +640,10 @@
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
       "redirectUris": [
-        "http://localhost:5173/*"
+        "${REALM_ADMIN_UI_URL:http://localhost:5173}/*"
       ],
       "webOrigins": [
-        "http://localhost:5173"
+        "${REALM_ADMIN_UI_URL:http://localhost:5173}"
       ],
       "notBefore": 0,
       "bearerOnly": false,
@@ -661,7 +661,7 @@
         "backchannel.logout.session.required": "true",
         "standard.token.exchange.enabled": "false",
         "oauth2.jwt.authorization.grant.enabled": "false",
-        "post.logout.redirect.uris": "http://localhost:5173/*",
+        "post.logout.redirect.uris": "${REALM_ADMIN_UI_URL:http://localhost:5173}/*",
         "oauth2.device.authorization.grant.enabled": "false",
         "pkce.code.challenge.method": "S256",
         "backchannel.logout.revoke.offline.tokens": "false",
@@ -1578,7 +1578,8 @@
     "fromDisplayName": "",
     "connectionTimeout": "10000"
   },
-  "eventsEnabled": false,
+  "eventsEnabled": true,
+  "eventsExpiration": 15552000,
   "eventsListeners": [
     "jboss-logging"
   ],

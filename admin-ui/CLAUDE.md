@@ -1,6 +1,6 @@
 # CLAUDE.md (admin-ui)
 
-Admin web app of the Digital Signage CMS: operators log in, manage media, playlists and screens. See the root `CLAUDE.md` and `docs/project-overview.md` for the product context.
+Admin web app of Lumavo (digital signage CMS): operators log in, manage media, playlists and screens. See the root `CLAUDE.md` and `docs/project-overview.md` for the product context.
 
 ## Commands
 

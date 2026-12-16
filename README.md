@@ -1,8 +1,8 @@
-# Digital Signage CMS
+# Lumavo
 
-[![CI](https://github.com/tek0t0/CMS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tek0t0/CMS/actions/workflows/ci.yml)
+[![CI](https://github.com/tek0t0/lumavo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tek0t0/lumavo/actions/workflows/ci.yml)
 
-Working title. A cloud-hosted, multi-tenant platform for managing what plays on many screens from one place: upload media, build playlists with start and end dates, and assign them to screens running a lightweight browser player.
+Lumavo is a digital signage CMS: a cloud-hosted, multi-tenant platform for managing what plays on many screens from one place: upload media, build playlists with start and end dates, and assign them to screens running a lightweight browser player.
 
 Status: early development. See [docs/project-overview.md](docs/project-overview.md) for the full design and [docs/adr/](docs/adr/README.md) for the architecture decisions.
 

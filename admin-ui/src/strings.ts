@@ -6,7 +6,7 @@ import type { ErrorCode, Role } from '@/api/types'
  */
 export const strings = {
   app: {
-    name: 'Signage',
+    name: 'Lumavo',
     loading: 'Loading…',
   },
   nav: {

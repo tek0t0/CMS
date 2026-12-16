@@ -2,9 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Digital Signage CMS
+## Lumavo (digital signage CMS)
 
-Digital Signage CMS (working title, no product name yet): a cloud-hosted, multi-tenant SaaS for managing media on many screens. Users upload images, video, build playlists, and assign them to screens. Playlist items can have start and end dates, so expired events disappear on their own. A lightweight browser player on each TV, mini PC or Raspberry Pi shows the assigned playlist.
+Lumavo (working name for the product; technical identifiers such as the `signage` package, realm and database names stay generic): a cloud-hosted, multi-tenant SaaS for managing media on many screens. Users upload images, video, build playlists, and assign them to screens. Playlist items can have start and end dates, so expired events disappear on their own. A lightweight browser player on each TV, mini PC or Raspberry Pi shows the assigned playlist.
 
 ## ⚠️ Learning Mode (most important rule)
 
@@ -40,7 +40,9 @@ api/          Spring Boot backend (see api/CLAUDE.md)
 admin-ui/     React + TypeScript admin app        (see admin-ui/CLAUDE.md)
 player-ui/    lightweight React + TypeScript player (not created yet)
 contracts/    hand-written openapi.yaml (OpenAPI 3.0.3), source of truth for the API; lint: docker run --rm -v <repo>/contracts:/spec redocly/cli lint /spec/openapi.yaml
-infra/        docker-compose (PostgreSQL, SeaweedFS, Keycloak, Mailpit), Keycloak realm, SeaweedFS access rules
+infra/        docker-compose (PostgreSQL, SeaweedFS, Keycloak, Mailpit), Keycloak realm, SeaweedFS access rules;
+              prod/ (production stack, server setup and deploy scripts), caddy/ and keycloak/ Dockerfiles
+              (server operations: docs/runbooks/server-operations.md)
 docs/         project overview, specifications, ADRs (docs/adr/)
 spikes/       throwaway test pages and experiments from spike features (e.g. spikes/tv-check/); not deployed apps
 ```

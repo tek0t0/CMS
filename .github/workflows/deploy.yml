@@ -1,0 +1,110 @@
+name: Deploy
+
+# Every merge to main is deployed to the demo server (F-10 decision 9). The code was checked by CI on its
+# pull request (main accepts nothing else). Rollback: run this workflow by hand on main with an older
+# commit hash of main; it skips the build (those images exist) and deploys that commit.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit hash on main to deploy (rollback). Empty = build and deploy the current main."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer one waits instead of cancelling a deploy halfway.
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+env:
+  DOMAIN: lumavo.app
+
+jobs:
+  images:
+    name: Build and push images
+    if: github.event_name == 'push' || inputs.sha == ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write   # push to ghcr.io with the workflow's own token
+    strategy:
+      matrix:
+        include:
+          - image: lumavo-api
+            context: api
+            file: api/Dockerfile
+          - image: lumavo-web
+            context: .
+            file: infra/caddy/Dockerfile
+          - image: lumavo-keycloak
+            context: infra/keycloak
+            file: infra/keycloak/Dockerfile
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Tags: the commit hash (what deploys use; immutable) and main (moving, for humans).
+      # Layer cache in GitHub's Actions cache, one scope per image.
+      - uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          push: true
+          tags: |
+            ghcr.io/tek0t0/${{ matrix.image }}:${{ github.sha }}
+            ghcr.io/tek0t0/${{ matrix.image }}:main
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  deploy:
+    name: Deploy to demo
+    needs: images
+    # Also runs when "images" was skipped (rollback), never when it failed.
+    if: ${{ !cancelled() && (needs.images.result == 'success' || needs.images.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    # Secrets live in this environment; its deployment rule allows only main.
+    environment:
+      name: demo
+      url: https://admin.lumavo.app
+    steps:
+      # The server accepts only "deploy <hash>" and checks that the hash is on main (infra/prod/deploy.sh).
+      # Inputs go through env, never straight into the script (no injection).
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          SHA: ${{ inputs.sha || github.sha }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Pinned host key: the connection fails if the server's identity changes.
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "deploy@$HOST" "deploy $SHA"
+
+      - name: Check from outside
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 6 --retry-delay 5 --retry-all-errors -o /dev/null "https://admin.$DOMAIN/"
+          curl -fsS -o /dev/null "https://tv.$DOMAIN/"
+          # The API answers through Caddy: 401 Problem Details without a token.
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://admin.$DOMAIN/v1/admin/me")
+          [ "$status" = 401 ] || { echo "::error::API check: expected 401, got $status"; exit 1; }
+          # Keycloak serves the realm with the issuer the API expects.
+          curl -fsS "https://auth.$DOMAIN/realms/signage/.well-known/openid-configuration" \
+            | jq -e --arg issuer "https://auth.$DOMAIN/realms/signage" '.issuer == $issuer' > /dev/null
+          echo "All public checks passed."

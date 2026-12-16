@@ -1,0 +1,108 @@
+# Lumavo routing (F-10 decisions 4, 6c, 8 and 14). Caddy gets a Let's Encrypt certificate for every
+# hostname below on its own (ADR-009). LUMAVO_DOMAIN comes from the server's .env (lumavo.app).
+{
+	servers {
+		# No HTTP/3: it needs UDP 443, which the firewall doesn't open.
+		protocols h1 h2
+	}
+}
+
+# Access log as JSON on stdout (journald keeps it 30 days, decision 14). Authorization and Cookie headers
+# are redacted by Caddy itself; the login's one-time code and Keycloak's session code are removed from
+# URLs, and the Referer header (it can repeat such a URL) is dropped.
+(access_log) {
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace code REDACTED
+					replace session_code REDACTED
+				}
+				request>headers>Referer delete
+			}
+		}
+	}
+}
+
+# Security headers for our own pages (ADR-009). A strict Content-Security-Policy follows in F-31.
+(app_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+}
+
+# Bare domain: forwards to the admin UI until there is a landing page.
+{$LUMAVO_DOMAIN} {
+	import access_log
+	redir https://admin.{$LUMAVO_DOMAIN}{uri}
+}
+
+# Admin UI. Only the admin part of the API is reachable here, so the browser sees one origin (no CORS).
+admin.{$LUMAVO_DOMAIN} {
+	import access_log
+	import app_headers
+	encode zstd gzip
+
+	handle /v1/admin/* {
+		reverse_proxy api:8080
+	}
+	handle /v1/* {
+		respond 404
+	}
+	# Hashed file names (index-3f9a.js): a new build gets new names, so they can be cached for a year.
+	handle /assets/* {
+		root * /srv/admin
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	# Everything else is the single-page app: unknown paths (/screens, F5) get index.html,
+	# which is never cached, so a deploy is visible at the next page load.
+	handle {
+		root * /srv/admin
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# Player (placeholder page until player-ui exists). Only the player part of the API is reachable here.
+tv.{$LUMAVO_DOMAIN} {
+	import access_log
+	import app_headers
+	encode zstd gzip
+
+	handle /v1/player/* {
+		reverse_proxy api:8080
+	}
+	handle /v1/* {
+		respond 404
+	}
+	handle {
+		root * /srv/tv
+		header Cache-Control "no-cache"
+		file_server
+	}
+}
+
+# Keycloak login pages. The admin console and the master realm are not public (decision 6c):
+# they are reached through an SSH tunnel (runbook). Keycloak sets its own frame and CSP headers.
+auth.{$LUMAVO_DOMAIN} {
+	import access_log
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	encode zstd gzip
+
+	@closed path /admin /admin/* /realms/master /realms/master/*
+	respond @closed 404
+
+	reverse_proxy keycloak:8080
+}

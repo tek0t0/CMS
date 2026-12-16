@@ -1,0 +1,7 @@
+# Build context is the repository root; send only what the web image needs.
+*
+!admin-ui/
+!infra/caddy/
+admin-ui/node_modules/
+admin-ui/dist/
+admin-ui/coverage/

@@ -4,7 +4,133 @@ The one feature in progress. Its full spec lives in `docs/features/`; the workfl
 
 ## Now
 
-_No feature in progress. Pick the next one from docs/features/README.md._
+**F-10 Demo deployment** · [spec](features/F-10-demo-deployment.md)
+
+Mode: implement
+Branch: `feature/f-10-demo-deployment`
+Started: 2026-12-14
+
+### Goal
+
+As a portfolio reviewer, I want a live demo, so that I can try the product without installing it.
+
+### Acceptance criteria
+
+- Given a merge to main, then images are built, pushed and deployed, and the health check is green within 10 minutes.
+- Given any public hostname (`lumavo.app`, `admin.`, `tv.`, `auth.`), then it serves HTTPS with a valid certificate (decision 4: no `api.` hostname; `player.` became `tv.`).
+- Given the deployed admin UI, then I can log in with an account created by the platform operator and see my organization (the M0 exit check).
+- Given the production login page, then there is no "Register" link, and the registration endpoint is disabled.
+
+### Tasks
+
+- [x] Choose the hosting provider (check current prices): OVHcloud VPS-1 (decision 1)
+- [ ] VPS, DNS, Caddy with automatic HTTPS; forwarded headers trusted by Keycloak (`KC_PROXY_HEADERS`) and Spring (`server.forward-headers-strategy`)
+- [ ] Production compose file with a Keycloak memory limit; secrets from environment only
+- [ ] Production realm with self-registration off; your account created in Keycloak (with 2FA); further accounts per person on request (runbook checklist)
+- [ ] Admin UI in production (handover from F-09): `.env.production`, static files with SPA fallback, `/v1` proxied on the admin hostname, production URIs on the Keycloak `admin-ui` client
+- [ ] Deploy job on main
+- [ ] R2 for production (decision 13): new bucket `lumavo-media` (EU jurisdiction) with the custom domain `media.lumavo.app` and r2.dev off; CORS allows PUT from `https://admin.lumavo.app` (headers `content-type`, `cache-control`) and GET from `https://tv.lumavo.app` (exposed header `ETag`); a test file loads over HTTPS. The bucket-scoped API token moves to F-12. See the F-03 Results.
+- [x] Decide self-hosted vs managed PostgreSQL for production: self-hosted, one instance, databases `cms` and `keycloak` (decision 5)
+- [ ] Server hardening: SSH keys only, no password or root login; firewall allows only 22, 80, 443; fail2ban
+- [ ] Automatic OS security updates (`unattended-upgrades`)
+- [ ] `.env` with production secrets on the server only, never committed, restrictive file permissions
+- [ ] Operations runbook (`docs/runbooks/server-operations.md`), first version: rebuild the server from `infra/`
+
+### Decisions and notes
+
+- The 13 decisions below were discussed one at a time with the developer (2026-12-14 and 15) and are all decided.
+- **Decision 1, hosting (decided 2026-12-14): OVHcloud VPS-1** (8 GB RAM, 75 GB NVMe, about $7 a month, monthly, EU data center). Sizing: Keycloak ~1.25 GB, API 0.5–1 GB, PostgreSQL 0.3–1 GB, Caddy and OS ~0.5 GB, so ~3–4 GB in use; 8 GB leaves room for spikes and player traffic. Accepted weaknesses: slow support, and the 2021 Strasbourg fire shows backups must leave the server (F-32). Two-way door: the server is rebuildable from `infra/`, so moving provider is about an hour. Alternative if steady performance matters more: netcup (~€12, 12-month term). The spec's Hetzner CX33 is sold out since October 2026, and Hetzner's orderable 8 GB plans cost €30+ a month; Contabo is cheaper but known for oversold CPUs, netcup costs about €12 on a 12-month term. Prices from comparison sites, Nov/Dec 2026; verify on ovhcloud.com when ordering.
+- **Decision 2, operating system (decided 2026-12-14): Ubuntu 26.04 LTS**, the plain OVH image without preinstalled apps or panels (24.04 LTS as fallback if OVH lacks 26.04). Standard security support until 2031; listed as supported on Docker's install page. The host OS only runs Docker, SSH, firewall, fail2ban and security updates; everything else is in containers. Docker comes from Docker's own apt repository via the setup script. Debian 13 would also fit; Ubuntu was chosen for the larger body of tutorials and answers.
+- **Decision 3, domain and DNS (decided 2026-12-14): `lumavo.app`, registered at Cloudflare Registrar, DNS at Cloudflare, records DNS only (grey cloud).**
+  - Registrar: Cloudflare, because R2's custom domain needs Cloudflare DNS anyway (one account for domain, DNS and media); `.app` shows $8.20 for the first year, $14.20 after. Lock-in is mild (transfer allowed after 60 days). Two-factor authentication (authenticator app) on the Cloudflare account before buying: whoever holds it controls domain, DNS and media.
+  - DNS only, not proxied: Caddy gets Let's Encrypt certificates itself (ADR-009), traffic stays end-to-end encrypted by us; switching a record to proxied later is one click.
+  - Name: chosen after ~300 candidates. Criteria: short, letters only, no double letters (typed with a TV remote: `player.lumavo.app`, 17 characters), English-friendly, no bad sound-alikes or meanings, no existing product of that name, no problematic sites on other endings. Plain English and short coined `.com` names are all registered, so `.app` is the target, provided the `.com` is only parked. Rejected on the way: `screenhelm` (a macOS display app), `tvrota` ("rota" recalls rotavirus), `litsign` (two LED-sign apps), `neoncue` (an AI video startup), `chalktv` ("Chalk", restaurant signage), `kanavi` (reads as Chinese "kàn AV", "watch porn"; `kanavi.cloud` is an adult site).
+  - Checks for `lumavo` (2026-12-14): `.com` and `.xyz` are marketplace "for sale" pages, `.info` registered without a site; no app, product or company named Lumavo found (nearest: Lumavate, a no-code app platform; Lumo, Lumive, smart-lighting apps). "Lum" echoes light.
+  - Changing the domain later is about an hour: it lives only in configuration (server `.env`, Caddy, Keycloak redirect URIs, DNS, R2 custom domain).
+- **Product name (decided 2026-12-14): Lumavo is the working product name** wherever people see it: admin UI (`strings.app.name`, page title), README, root and app `CLAUDE.md`, overview and specification, contract title, `architecture.html`. Technical identifiers stay generic and unchanged (package `io.github.tek0t0.signage`, artifact `signage-api`, Keycloak realm `signage`, database `cms`): they describe the domain, not the brand, so a later rebrand only touches display strings. The final brand stays an open question in the overview.
+- **GitHub repository renamed** from `tek0t0/CMS` to **`tek0t0/lumavo`** (2026-12-14). GitHub redirects the old URL; the local `origin` was updated by `gh repo rename`; the README badge and the contract's `info.contact.url` point to the new name. The local folder is still `C:\Coding\Projects\CMS` (renaming it is optional and only affects IntelliJ and Claude Code's per-folder settings).
+- **Decision 4, hostnames (decided 2026-12-15):**
+  - `lumavo.app` forwards to `admin.lumavo.app` for now (a landing page can live there later).
+  - `admin.lumavo.app`: admin UI; Caddy forwards only `/v1/admin/*` to the API.
+  - `tv.lumavo.app`: the player (placeholder until it exists); Caddy forwards only `/v1/player/*` to the API. `tv.` instead of the spec's `player.`: 13 instead of 17 characters on a TV remote, and the word the installer understands.
+  - `auth.lumavo.app`: Keycloak login pages; the admin console is not reachable publicly (details in decision 6).
+  - `media.lumavo.app`: R2 custom domain, served by Cloudflare, not our server (decision 13).
+  - No `api.lumavo.app` for now: both front ends reach the API through their own hostname, so there is no CORS anywhere, each hostname exposes only its part of the API, and there is one public surface less. Adding it later (Swagger UI, integrations) is one Caddy block and one DNS record.
+  - All hostnames are subdomains of `lumavo.app`, so the browser treats them as one site (Keycloak's cookie works across them) while their origins stay separate (the same-origin policy isolates the login pages from the admin UI).
+  - DNS: `lumavo.app`, `admin`, `tv`, `auth` point to the server; `media` is set up by R2. Caddy fetches one certificate per hostname. The F-10 acceptance criterion "admin, API, player, auth" becomes "admin, tv, auth and the bare domain".
+- **Decision 5, PostgreSQL (decided 2026-12-15): self-hosted on the server in Docker, one PostgreSQL 18.7 instance with two databases.**
+  - Same image as locally and in Testcontainers (`postgres:18.7`); no extra cost or provider; same-machine latency. Serverless (Neon, Supabase) is a poor fit because the player's constant polling keeps it awake; classic managed databases cost ~€15–25 a month.
+  - Databases `cms` (user `cms`, our API) and `keycloak` (user `keycloak`); each user can only reach its own database. Why separate: Keycloak needs persistent storage in production (accounts, sessions and the realm's signing keys; losing the keys invalidates every issued token), and in one shared database a restore of our data would also roll back Keycloak, one user would have rights on both, and Keycloak's ~90 tables and migrations would mix with ours. Separate databases instead of schemas: simpler per-application backup, restore and permissions; we never join across them. One instance instead of two: saves ~300 MB.
+  - No published port: only the API and Keycloak containers reach it over Docker's internal network; manual access is `docker compose exec postgres psql` over SSH. Data in a named Docker volume (the runbook warns against deleting it). Memory limit ~1 GB; PostgreSQL defaults need no tuning for the demo. Major upgrades (19) are a deliberate dump-and-restore step later.
+  - Accepted risk: the server's disk is the only copy until F-32 adds nightly off-server dumps (to R2) and a tested restore; until then the demo holds only test data. Two-way door: moving to a managed database later is one dump/restore and a changed `DATABASE_URL`.
+- **Decision 6, Keycloak in production (decided 2026-12-15):**
+  - 6a Image: our own optimized image (`infra/keycloak/Dockerfile`: `FROM quay.io/keycloak/keycloak:26.6.4`, `kc.sh build` with PostgreSQL and health enabled), built in CI like the other images. Faster startup, the documented production setup, and the place for the Lumavo login theme later. Runs with `start`, not `start-dev`.
+  - 6b Behind Caddy: `KC_HOSTNAME=https://auth.lumavo.app` (the issuer the API checks), `KC_PROXY_HEADERS=xforwarded` (safe because Keycloak is reachable only through Caddy), `KC_HTTP_ENABLED=true` inside the Docker network only.
+  - 6c Admin console not public: Caddy answers 404 for `/admin` and the `master` realm on `auth.lumavo.app`; the console is reached through an SSH tunnel to the server (command in the runbook).
+  - 6d Realm: one `signage-realm.json` for local and production, with `${...}` placeholders for the environment-specific values (redirect and post-logout URIs, web origins, registration, email settings); Keycloak resolves placeholders from environment variables ([docs](https://www.keycloak.org/26.6/server/importExport)). Imported on the first start only (an existing realm is skipped); later realm changes are applied by hand in the console through the tunnel, with a checklist in the runbook. `keycloak-config-cli` only if such changes become frequent.
+  - 6e Registration off and no email provider in production (until the Public launch gate): "forgot password" and "verify email" off there; accounts are created with "email verified" set. Brute-force protection on.
+  - 6f Memory limit 1.5 GB (base ~1.25 GB plus headroom); real usage measured on the server (warn above 70 % of server memory).
+- **Decision 7, container images (decided 2026-12-15):**
+  - 7a Three images we build: `api` (`api/Dockerfile`), `web` (Caddy + config + built admin UI, `infra/caddy/Dockerfile`, see decision 8), `keycloak` (`infra/keycloak/Dockerfile`, decision 6a). PostgreSQL uses the official image unchanged.
+  - 7b Registry: GitHub Container Registry (`ghcr.io/tek0t0/lumavo-*`): free for public repositories, the workflow logs in with its own token. Building on the server was rejected (no tested-equals-deployed guarantee, slow, uses the server's memory).
+  - 7c Images are public: they contain no secrets (all come from the server's `.env` at runtime), so the server pulls without credentials.
+  - 7d API image: multi-stage Dockerfile (Maven inside Docker, so `docker build api/` works the same locally and in CI); Spring Boot layers extracted so dependencies and our code are separate layers; runs as a non-root user; no build tools or sources in the runtime image (Java 25 JRE base). Buildpacks were rejected (larger, slower, less transparent).
+  - 7e Tags: the git commit hash (immutable, traceable, rollback = deploy the previous hash), plus a moving `main` tag; deployments always use the hash.
+  - 7f Base images pinned to exact versions; Dependabot (docker ecosystem) opens update PRs. Image vulnerability scanning (Trivy) follows in F-31.
+- **Decision 8, serving the admin UI (decided 2026-12-15): inside the Caddy (`web`) image.**
+  - The `web` image's Dockerfile builds the admin UI in a Node stage and copies `dist/` next to the `Caddyfile`, plus a small placeholder page for `tv.lumavo.app` (the player joins later the same way). UI and routing rules are versioned and rolled back together by commit hash; nothing extra runs on the server.
+  - Production OIDC settings in a committed `admin-ui/.env.production` (`VITE_OIDC_AUTHORITY=https://auth.lumavo.app/realms/signage`, `VITE_OIDC_CLIENT_ID=admin-ui`): public values, one more `.gitignore` exception.
+  - Caddy for the UI: SPA fallback (`try_files {path} /index.html`); `index.html` with `Cache-Control: no-cache`, hashed files under `/assets/` cached for a year as immutable; compression (gzip/zstd); security headers per ADR-009 (HSTS and others). A strict Content-Security-Policy follows in F-31.
+  - Rejected: a separate nginx container (extra container and hop for one small UI), copying files over SSH (no version tag, harder rollback), serving from the Spring Boot JAR (couples UI and API releases), a CDN such as Cloudflare Pages (`/v1` would need CORS or edge functions). Two-way door: the same `dist/` can move to a CDN later.
+- **Decision 9, deployment (decided 2026-12-15): push over SSH from GitHub Actions.**
+  - Flow on a push to `main`: CI checks pass (API, admin UI, contract) → build and push images tagged with the commit hash → copy `infra/prod/compose.yaml` to the server → SSH runs `deploy.sh <hash>` (pull, `docker compose up -d`, wait for health) → external check (`https://admin.lumavo.app` answers, API healthy). The server needs no git or sources: Docker, the compose file, `.env` (decision 10) and `deploy.sh`.
+  - Limits: a dedicated deploy key with a forced command in `authorized_keys` (it can only run `deploy.sh` with a commit hash: no shell, no reading `.env`); the server's host key pinned in a secret (no "accept any host key"); SSH secrets in a GitHub Environment `demo` usable only by jobs on `main` (pull requests, including forks, can't read them); one deploy at a time (concurrency group, no cancelling).
+  - A few seconds of API downtime per deploy is accepted (containers with a changed image are recreated; Flyway runs at API start); Keycloak and PostgreSQL restart only when their image changes. Zero-downtime comes with the staging/production split before the pilot.
+  - Failure: the job turns red. Rollback is a manual `workflow_dispatch` run with a previous commit hash, through the same deploy path. No automatic rollback for the demo.
+  - Rejected: a pull-based watcher such as Watchtower (CI can't see the result, compose changes aren't applied), a self-hosted runner on the server (unsafe with a public repository), deploy tools such as Kamal, Coolify, Dokku (one more tool; Coolify needs ~2 GB). Two-way door: images and compose stay the same if the deploy step changes.
+- **Decision 10, secrets (decided 2026-12-15): a `.env` file on the server only.**
+  - Server secrets: PostgreSQL admin password, `cms` and `keycloak` database passwords, Keycloak's temporary bootstrap admin, the bucket-scoped R2 key (used from F-12). GitHub Environment `demo`: deploy SSH key, server address, pinned host key; the image push uses the built-in `GITHUB_TOKEN`. Not secrets: hostnames, issuer URL, image tags, OIDC client id.
+  - Rules: every secret generated fresh and random (`openssl rand -base64 32`), one per purpose, never the local values; `infra/prod/.env.example` committed with every variable, its purpose and how to generate it, no values; `.env` owned by the `deploy` user, mode `600` (the deploy key can't read it: forced command); a copy of all values in the developer's password manager (needed to rebuild the server and to use F-32 backups); Keycloak's bootstrap admin replaced by a permanent admin on first start, then removed from `.env` (runbook); rotation documented in the runbook. Existing guards: no-secrets-in-logs (F-07), GitHub secret scanning (F-06).
+  - Accepted limitation: `docker inspect` shows container environments to anyone with Docker access, which on this server means root-equivalent users only.
+  - Rejected: GitHub secrets written on each deploy (all production keys in GitHub; the deploy key would need write access, breaking the forced command), SOPS/age or a secret store (tooling without benefit for one person and one server). Two-way door.
+- **Decision 11, server setup and hardening (decided 2026-12-15):**
+  - 11a Setup: an idempotent script `infra/prod/setup-server.sh`, run once over SSH and safe to rerun (rebuilding the server = running it again). Rejected: manual steps (drift), Ansible (new tool for one server), cloud-init (first boot only).
+  - 11b Users: `ubuntu` (OVH default, the developer's key, `sudo`); `deploy` (owns `/opt/lumavo`, Docker access, deploy key with forced command). SSH keys only, password and keyboard-interactive login off, root login off, `AllowUsers ubuntu deploy`, port 22 kept (moving it reduces log noise, not risk).
+  - 11c Firewall: `ufw` default deny incoming, allow 22, 80, 443. Docker's published ports bypass ufw, so only Caddy publishes ports (80, 443); every other container stays on the internal network. The runbook records the rule, and the deploy check verifies nothing else listens publicly.
+  - 11d fail2ban: SSH jail, 5 failures → 1 hour ban. Keycloak login attempts are covered by Keycloak's brute-force protection (6e).
+  - 11e Updates and reboots: `unattended-upgrades` installs security updates daily; its own automatic daily reboot is off. A weekly systemd timer (`OnCalendar=Mon 04:00 Europe/Sofia`, so it follows summer and winter time while the server clock stays UTC) reboots only if `/var/run/reboot-required` exists. Discussed: a SaaS has no global night; a reboot costs 1–2 minutes of admin UI, while TVs keep playing from the player's offline cache. Accepted trade-off: kernel fixes can wait up to 7 days; for a critical, actively exploited vulnerability the developer reboots by hand at once (runbook). Monday 04:00 Bulgarian time means Monday late morning in East Asia (accepted). Zero-downtime reboots need two servers (the staging/production split before the pilot). Livepatch (Ubuntu Pro) was considered as a later option.
+  - 11f Docker from Docker's apt repository; container logs go to journald (see decision 14; the json-file driver with rotation was replaced because it deletes a container's logs when the container is replaced, i.e. on every deploy); `docker image prune` after each deploy.
+  - 11g A 2 GB swap file as a safety net against out-of-memory kills.
+  - 11h Server clock in UTC with automatic time sync (systemd-timesyncd).
+  - Tests (spec): from outside, password SSH and root login are refused, and a port scan shows only 22, 80, 443.
+- **Decision 12, accounts (decided 2026-12-15): no shared demo account; personal accounts on request.**
+  - 12a Keycloak's permanent administrator (`master` realm) replaces the temporary bootstrap admin: reached only through the SSH tunnel, a long random password in the password manager, two-factor authentication (TOTP).
+  - 12b The developer's app account (`signage` realm): strong password and two-factor authentication (a "configure OTP" required action at the next login); first login provisions their own organization as `ORG_ADMIN`.
+  - 12c Everyone else (reviewers, the pilot bar, potential customers) gets a personal account created by the developer on request (email marked verified), and with it their own organization as `ORG_ADMIN`: the same experience as a real customer, minus the signup click. Per-person accounts are traceable, revocable one by one, and can't lock each other out or mix data. About 2 minutes per account in the console (runbook checklist). The README says "demo access on request"; no credentials are published.
+  - Self-registration stays off in production until the Public launch gate: opening it now would first need an email provider, privacy policy and terms, abuse protection and account deletion (GDPR). Switching it on later is one realm setting.
+  - Updated with it: the overview (Features F), the F-10 spec, and F-33's demo-access task (personal accounts plus a script that fills a new organization with demo seed data, instead of a shared login with a reset script).
+- **Decision 13, R2 in F-10 (decided 2026-12-15):**
+  - 13a A new production bucket `lumavo-media` in the EU jurisdiction (GDPR), set up deliberately instead of reusing the F-03 test bucket; that one is deleted once the developer confirms nothing in it is needed.
+  - 13b Custom domain `media.lumavo.app` on the bucket; the rate-limited r2.dev address off. Media is public under unguessable keys (overview). This hostname runs through Cloudflare's network by nature (R2 lives there); decision 3's DNS-only rule is for our server's hostnames.
+  - 13c CORS per F-03: PUT from `https://admin.lumavo.app` with `content-type` and `cache-control`; GET from `https://tv.lumavo.app` with `ETag` exposed (the player's offline cache).
+  - 13d The bucket-scoped API token moves to F-12, where the code that uses it is written and tested: an unused secret on the server is risk without benefit. F-12's spec now says so.
+  - 13e Verification: a test file uploaded in the dashboard loads from `https://media.lumavo.app/<file>` with a valid certificate, the r2.dev address doesn't, then the file is deleted. R2's free tier (about 10 GB, millions of operations, free egress, shared across buckets) covers the demo.
+- **Decision 14, logs and retention (decided 2026-12-15):**
+  - Legal frame: no fixed EU retention period for a business like ours. GDPR's storage limitation and data minimization apply; IP addresses are personal data (CJEU *Breyer*, C-582/14), and security logging can rest on legitimate interest if necessary and proportionate. The CNIL (French regulator) recommends about 6 months, up to a year, for security logs (deliberation 2021-122; verify the final text before the Public launch); 30–90 days is common for operational logs. Telecom data-retention rules and NIS2 very likely don't apply (not a telecom provider; below NIS2's size thresholds).
+  - Container logs: Docker's `journald` log driver, so logs survive container replacement on deploys; journald keeps them 30 days, capped at 2 GB (`MaxRetentionSec=30day`, `SystemMaxUse=2G`). Search with `journalctl` by container and time range (runbook). API logs contain almost no personal data by design (request ID, organization ID; no emails, tokens or codes).
+  - Caddy access logs on, JSON, 30 days, with IP addresses (needed to spot attacks and abuse).
+  - Keycloak login events stored in its database for 6 months (the security trail: who logged in from where, failed attempts), in line with the CNIL guidance.
+  - F-32 adds error tracking with alerts (Sentry) and the external uptime check, and decides whether a log UI is needed (self-hosted Grafana + Loki at ~0.5–1 GB, or a hosted EU log service, which needs a data processing agreement). At the Public launch the retention periods go into the privacy policy and the record of processing.
+  - Deleted logs can't come back: 30 days for operational logs is a deliberate GDPR trade-off.
+- **All F-10 decisions are made (2026-12-15).** Password manager for decision 10: Bitwarden (EU region), set up by the developer on 2026-12-15; production secrets and the Keycloak admin password go there.
+- **Implementation (2026-12-15):** Dockerfiles (`api/`, `infra/caddy/` for the `web` image, `infra/keycloak/`), `infra/prod/` (compose, `setup-server.sh`, `deploy.sh`, `.env.example`), `.github/workflows/deploy.yml`, `.github/dependabot.yml`, runbook `docs/runbooks/server-operations.md`. The production stack was tested locally under `*.lumavo.localhost` (Caddy's local certificates): all containers healthy, routing and blocked paths, headers and caching, realm placeholders, database separation, access-log redaction, and a full PKCE login ending in `GET /v1/admin/me` with `ORG_ADMIN`. Five refinements, agreed with the developer:
+  - Secrets are generated **on the server** by `setup-server.sh` when `.env` is missing (`openssl rand -hex 32`: same strength as base64, no characters that need escaping), then copied into Bitwarden; they never pass through the laptop or chat (refines decision 10).
+  - Keycloak's temporary bootstrap admin lives in a separate optional file `/opt/lumavo/keycloak-bootstrap.env`, deleted after the permanent admin exists: Keycloak refuses to start with the bootstrap variables set but empty (found in the local test).
+  - Keycloak is published on the server's loopback only (`127.0.0.1:8081`, `KC_HOSTNAME_ADMIN=http://localhost:8081`), the target of the SSH tunnel for the admin console; not reachable from outside (decision 6c, 11c).
+  - `deploy.sh` accepts only `deploy <40-char hash>`, checks through GitHub's API that the commit is in `main`'s history, and downloads `infra/prod/compose.yaml` at that commit: the deploy key can only deploy reviewed code (decision 9).
+  - Brute-force protection is on in the local realm too, so the realm file has fewer environment differences.
+  - Also: the API fetches Keycloak's signing keys inside the Docker network (`KEYCLOAK_JWK_SET_URI`) while still requiring the public issuer; images are tagged with the commit hash and `main`; the ghcr.io packages may need to be switched to public once after the first push (runbook step 7).
+- Mode `implement` (2026-12-14), as in F-08 and F-09: the assistant writes the configuration and explains each step. Steps that need the developer's accounts or payment (buying the server, the domain, DNS, R2 tokens) are done by the developer with step-by-step instructions.
 
 ## Next
 

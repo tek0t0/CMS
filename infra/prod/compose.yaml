@@ -1,0 +1,118 @@
+# Production stack on the demo server (F-10). deploy.sh downloads this file from GitHub at the deployed
+# commit and runs it with two env files: .env (secrets and the domain, on the server only, see .env.example)
+# and .release (IMAGE_TAG, the commit hash being deployed, written by deploy.sh).
+#
+# Only "web" (Caddy) publishes ports to the internet. Everything else talks over the internal network by
+# service name. Keycloak is published on the server's loopback only, for the admin console via SSH tunnel.
+name: lumavo
+
+services:
+  web:
+    image: ghcr.io/tek0t0/lumavo-web:${IMAGE_TAG:?Set IMAGE_TAG (deploy.sh writes it to .release)}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      LUMAVO_DOMAIN: ${LUMAVO_DOMAIN:?Set LUMAVO_DOMAIN}
+    volumes:
+      - caddy_data:/data      # certificates and ACME account: keep it, or Let's Encrypt rate limits bite
+      - caddy_config:/config
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  api:
+    image: ghcr.io/tek0t0/lumavo-api:${IMAGE_TAG:?Set IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/cms
+      DATABASE_USERNAME: cms
+      DATABASE_PASSWORD: ${CMS_DB_PASSWORD:?Set CMS_DB_PASSWORD}
+      KEYCLOAK_ISSUER_URI: https://auth.${LUMAVO_DOMAIN}/realms/signage
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/signage/protocol/openid-connect/certs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1g
+    # Health check: in the image (actuator readiness).
+
+  keycloak:
+    image: ghcr.io/tek0t0/lumavo-keycloak:${IMAGE_TAG:?Set IMAGE_TAG}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:8080"   # admin console: ssh -L 8081:127.0.0.1:8081 ..., then http://localhost:8081/admin
+    # Temporary admin for the first start only (KC_BOOTSTRAP_ADMIN_USERNAME / _PASSWORD). Replaced by a
+    # permanent admin, then the file is deleted (runbook). A separate file because Keycloak refuses to
+    # start with these variables set but empty.
+    env_file:
+      - path: keycloak-bootstrap.env
+        required: false
+    environment:
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}
+      KC_HOSTNAME: https://auth.${LUMAVO_DOMAIN}       # the issuer in every token
+      KC_HOSTNAME_ADMIN: http://localhost:8081          # the admin console, through the tunnel
+      KC_PROXY_HEADERS: xforwarded                       # safe: only Caddy reaches the public side
+      KC_HTTP_ENABLED: "true"                            # plain HTTP inside the Docker network only
+      # Placeholders in signage-realm.json, read on the first import only.
+      REALM_ADMIN_UI_URL: https://admin.${LUMAVO_DOMAIN}
+      REALM_REGISTRATION_ALLOWED: "false"
+      REALM_VERIFY_EMAIL: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", '{ printf "HEAD /health/ready HTTP/1.0\r\n\r\n" >&0; grep "HTTP/1.0 200"; } 0<>/dev/tcp/localhost/9000']
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 90s
+
+  postgres:
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      # Read by the init script below, on the first start only.
+      CMS_DB_PASSWORD: ${CMS_DB_PASSWORD:?Set CMS_DB_PASSWORD}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set KEYCLOAK_DB_PASSWORD}
+    configs:
+      - source: postgres-init
+        target: /docker-entrypoint-initdb.d/10-databases.sh
+    volumes:
+      - postgres_data:/var/lib/postgresql   # the only copy of the data until F-32 backups: never delete it
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+# Decision 5: one PostgreSQL, two databases, each owned by its own user that can reach only that database.
+# Runs only when the data volume is empty (first start).
+configs:
+  postgres-init:
+    content: |
+      set -eu
+      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname postgres \
+        -v cms_password="$$CMS_DB_PASSWORD" -v keycloak_password="$$KEYCLOAK_DB_PASSWORD" <<'SQL'
+      CREATE ROLE cms LOGIN PASSWORD :'cms_password';
+      CREATE DATABASE cms OWNER cms;
+      REVOKE ALL ON DATABASE cms FROM PUBLIC;
+      CREATE ROLE keycloak LOGIN PASSWORD :'keycloak_password';
+      CREATE DATABASE keycloak OWNER keycloak;
+      REVOKE ALL ON DATABASE keycloak FROM PUBLIC;
+      SQL
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:

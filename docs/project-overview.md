@@ -1,8 +1,8 @@
-# Digital Signage CMS - Project Overview
+# Lumavo (Digital Signage CMS) - Project Overview
 
 > A cloud-hosted platform for managing what plays on many screens, from one place.
 >
-> **Working title:** no product name yet. **Status:** early development, milestone M0 (walking skeleton). Local environment, CI, the API foundation with Keycloak login and organization provisioning, and the admin UI shell are built; the demo deployment (F-10) is next. Current progress: [docs/features/README.md](features/README.md).
+> **Working name:** Lumavo (demo at `lumavo.app`; chosen in F-10, final brand still open). **Status:** early development, milestone M0 (walking skeleton). Local environment, CI, the API foundation with Keycloak login and organization provisioning, and the admin UI shell are built; the demo deployment (F-10) is next. Current progress: [docs/features/README.md](features/README.md).
 
 **Legend:** items marked **Decided** come from the design discussions. Items marked **Proposed** are sensible production defaults that still need your confirmation. Items marked **Open** are listed again in [Open Questions](#-open-questions).
 
@@ -153,7 +153,7 @@ A separate, deliberately lightweight React app.
 ### F. Authentication and Organizations
 
 - Self-service signup with a Free plan. Organization is created automatically and idempotently on first login.
-- Until the Public launch gate, self-registration is **off in production**: signup is built and tested locally and in CI, and the platform operator creates accounts in Keycloak (including a shared demo account for reviewers). Switching it on is a realm setting, together with a production email provider. Locally and in CI, Keycloak mail goes to Mailpit.
+- Until the Public launch gate, self-registration is **off in production**: signup is built and tested locally and in CI, and the platform operator creates accounts in Keycloak, one per person on request (reviewers, pilot customers; each gets their own organization, decided in F-10: no shared demo login). Switching it on is a realm setting, together with a production email provider. Locally and in CI, Keycloak mail goes to Mailpit.
 - OAuth2 / OIDC with a standard provider. Backend is a stateless JWT resource server.
 - Admin UI uses Authorization Code flow with PKCE.
 - Roles: `ORG_ADMIN`, `OPERATOR`, `VIEWER` (decided in F-08: `EDITOR` was renamed to `OPERATOR` and took over screens and pairing). Inviting more users is deferred, so every signup is the `ORG_ADMIN` of their own organization.
@@ -775,6 +775,7 @@ The project is a portfolio piece, but it should meet production standards. Items
 
 - Privacy policy, terms of use, account and data deletion flow, per-tenant export (storage keys are org-prefixed).
 - Data retention policy for idle Free accounts.
+- Log retention (decided in F-10): container and Caddy access logs 30 days, Keycloak login events 6 months; IP addresses are personal data, logged on legitimate interest (security). The privacy policy and the record of processing must state these periods.
 - Legal and tax basics before charging: company or sole-trader status, VAT.
 - The deletion flow, legal pages, idle-account cleanup, single-use activation codes and an audit log for subscription and role changes belong to the **Public launch** gate, not the Demo MVP.
 
@@ -894,7 +895,7 @@ Billing and payments; paid-plan upgrade screens; advanced scheduling and screen 
 
 ## ❓ Open Questions
 
-- Product name
+- Final product name (working name Lumavo since F-10; brand checks in `docs/features/F-10-demo-deployment.md`)
 - Hosting provider (server size decided: 4 GB minimum, 8 GB comfortable; verify current prices)
 - Prices, per-tier storage and file limits
 - Billing provider, VAT and legal entity
